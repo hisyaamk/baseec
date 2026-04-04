@@ -1,0 +1,53 @@
+{
+  "projects": [
+    {
+      "title": "Web GIS Commodity",
+      "type": "Public Data Product",
+      "detail": "Commodity intelligence platform for district-level decision making.",
+      "image": "/img/Project-1.png"
+    },
+    {
+      "title": "Commodity System",
+      "type": "Internal Operations",
+      "detail": "Supply, inventory, and operational flow tracking in one dashboard.",
+      "image": "/img/Project-2.png"
+    }
+  ],
+  "team": [
+    {
+      "name": "Ahmad Rifa'i",
+      "role": "Mobile Developer and Animator",
+      "image": "/img/1.png"
+    },
+    {
+      "name": "Khusnul Hisyam",
+      "role": "Web Developer and Designer",
+      "image": "/img/2.png"
+    },
+    {
+      "name": "Sultan Atha Naufal",
+      "role": "Web Developer and Data Engineer",
+      "image": "/img/3.png"
+    }
+  ],
+  "plans": [
+    {
+      "title": "Build Sprint",
+      "description": "For teams needing fast MVP execution with clear scope.",
+      "range": "IDR 1.000k – 10.000k",
+      "highlight": false
+    },
+    {
+      "title": "Design and Motion",
+      "description": "For product UI, motion direction, and campaign creative assets.",
+      "range": "IDR 100k – 1.000k",
+      "highlight": true
+    },
+    {
+      "title": "Tech Support",
+      "description": "For software setup, optimization, and hardware-related support.",
+      "range": "IDR 50k – 500k",
+      "highlight": false
+    }
+  ]
+}

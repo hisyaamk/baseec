@@ -1,15 +1,51 @@
-## page-baseec
-install guide
-  Install the latest `NPM`:
+## Baseec Landing Page
 
-    npm install --global npm@latest
+This project now uses Next.js with Tailwind CSS (framework guide style setup).
 
-    npm install
+### Development
 
-    npm run dev
+```bash
+npm install
+npm run dev
+```
 
-  For build production `npm run prod`
-    
-    npm run prod
+Open `http://localhost:3000`.
+
+### Contact Form Email Setup
+
+The contact form now sends submissions to your business inbox using SMTP.
+
+Create a `.env.local` file in the project root:
+
+```bash
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_USER=your-smtp-account@gmail.com
+SMTP_PASS=your-app-password
+SMTP_FROM=your-smtp-account@gmail.com
+CONTACT_TO_EMAIL=baseecbase@gmail.com
+CONTACT_RATE_LIMIT_MAX=5
+CONTACT_RATE_LIMIT_WINDOW_MS=600000
+```
+
+Notes:
+- For Gmail, use an App Password (not your normal account password).
+- `CONTACT_TO_EMAIL` defaults to `baseecbase@gmail.com` if not set.
+- `CONTACT_RATE_LIMIT_MAX` defaults to `5` requests per window.
+- `CONTACT_RATE_LIMIT_WINDOW_MS` defaults to `600000` (10 minutes).
+
+### Production
+
+```bash
+npm run build
+npm run start
+```
+
+### Stack
+
+- Next.js App Router
+- Tailwind CSS via `@tailwindcss/postcss`
+- Motion (`motion/react`) for section and interaction animation
+- Nodemailer for contact email delivery
 
   
