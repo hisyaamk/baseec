@@ -61,7 +61,12 @@ export default function Navbar() {
             onClick={() => setActive("")}
             className="flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition hover:bg-slate-100 hover:text-slate-800"
           >
-            <svg className="h-3.5 w-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+            <svg
+              className="h-3.5 w-3.5 shrink-0"
+              fill="currentColor"
+              viewBox="0 0 20 20"
+              aria-hidden="true"
+            >
               <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h4a1 1 0 001-1v-3h2v3a1 1 0 001 1h4a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
             </svg>
             Home
@@ -85,7 +90,9 @@ export default function Navbar() {
                 )}
                 <span
                   className={`relative z-10 transition-colors duration-200 ${
-                    isActive ? "text-slate-800" : "text-slate-500 hover:text-slate-800"
+                    isActive
+                      ? "text-slate-800"
+                      : "text-slate-500 hover:text-slate-800"
                   }`}
                 >
                   {label}
@@ -96,13 +103,24 @@ export default function Navbar() {
         </nav>
 
         <a
-          href="#contact"
+          href="/link"
           className="ml-1 flex items-center gap-2 rounded-full bg-blue-500 px-5 py-2 text-sm font-semibold text-white transition hover:bg-blue-600"
         >
-          <span>Get in Touch</span>
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/25">
-            <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+          <span className="text-white">Get in Touch</span>
+          <span className="flex h-6 w-6 items-center justify-center rounded-full text-white bg-white/25">
+            <svg
+              className="h-3.5 w-3.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"
+              />
             </svg>
           </span>
         </a>
