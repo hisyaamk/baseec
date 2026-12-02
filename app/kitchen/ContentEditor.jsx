@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
+  ArrowUpRight,
   ExternalLink,
   FolderKanban,
   LogOut,
+  Menu,
   Plus,
   Save,
   Tag,
@@ -14,6 +16,7 @@ import {
 } from "lucide-react";
 import { Avatar } from "./_markas/Avatar";
 import { Button } from "./_markas/Button";
+import { Drawer } from "./_markas/Drawer";
 import { Input } from "./_markas/Input";
 import { Toaster, toast } from "./_markas/Toast";
 
@@ -23,7 +26,8 @@ const sections = [
     key: "projects",
     title: "Projects",
     icon: FolderKanban,
-    description: "Manage the projects shown in Work on the landing page.",
+    destination: { label: "Work", href: "/#work" },
+    summary: ["Category", "type"],
     item: "Project",
     name: "title",
     image: "Project Image",
@@ -38,7 +42,8 @@ const sections = [
     key: "team",
     title: "Teams",
     icon: Users,
-    description: "Manage the people shown in Studio on the landing page.",
+    destination: { label: "Studio", href: "/#studio" },
+    summary: ["Role", "role"],
     item: "Team Member",
     name: "name",
     image: "Profile Photo",
@@ -52,8 +57,8 @@ const sections = [
     key: "plans",
     title: "Pricing Plans",
     icon: Tag,
-    description:
-      "Manage the pricing and highlighted plans on the landing page.",
+    destination: { label: "Pricing", href: "/#pricing" },
+    summary: ["Price Range", "range"],
     item: "Pricing Plan",
     name: "title",
     fields: [
@@ -65,6 +70,9 @@ const sections = [
 ];
 const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+const roundControl = `inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-surface text-ink transition-colors hover:bg-subtle ${focus}`;
+const navDrawer = "kitchen-navigation";
+const formatCount = new Intl.NumberFormat("en");
 const notice = (title, description, variant = "success") =>
   toast({ title, description, variant });
 
@@ -89,10 +97,73 @@ async function request(url, options = {}) {
   return result;
 }
 
+// Card and navigation geometry adapted from Markas UI Pipeline. See _markas/LICENSE.
+function EntryCard({ section, entry, index, selected, onSelect }) {
+  const title = entry[section.name]?.trim() || `Untitled ${section.item}`;
+  const Icon = section.icon;
+  const highlighted =
+    section.key === "projects"
+      ? index === 0
+      : section.key === "plans" && entry.highlight;
+
+  return (
+    <li
+      className={`relative min-w-0 rounded-[28px] p-5 ${selected ? "bg-(--kitchen-lime) text-(--kitchen-lime-ink)" : "bg-surface text-ink"}`}
+    >
+      <div className="flex min-w-0 items-center gap-3 pr-10">
+        {section.key === "team" ? (
+          <Avatar name={title} src={entry.image} alt="" size="lg" />
+        ) : (
+          <span
+            className={`grid size-11 shrink-0 place-items-center rounded-2xl ${selected ? "bg-white/80" : "bg-subtle"}`}
+          >
+            <Icon size={19} aria-hidden="true" />
+          </span>
+        )}
+        <h2 className="min-w-0 wrap-anywhere text-lg leading-tight font-semibold tracking-tight">
+          {title}
+        </h2>
+      </div>
+      <span className="kitchen-card-corner absolute top-0 right-0 flex size-[54px] items-start justify-end rounded-bl-[26px] bg-canvas">
+        <button
+          type="button"
+          className={roundControl}
+          aria-label={`Edit ${title}`}
+          aria-pressed={selected}
+          onClick={onSelect}
+        >
+          <ArrowUpRight size={19} aria-hidden="true" />
+        </button>
+      </span>
+      <dl className="mt-6 flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <dt
+            className={`text-xs ${selected ? "text-(--kitchen-lime-ink)" : "text-muted"}`}
+          >
+            {section.summary[0]}
+          </dt>
+          <dd className="mt-0.5 wrap-anywhere text-sm font-medium">
+            {entry[section.summary[1]]?.trim() || "—"}
+          </dd>
+        </div>
+        {highlighted && (
+          <div>
+            <dt className="sr-only">Landing page placement</dt>
+            <dd className="rounded-full bg-subtle px-2.5 py-1 text-xs font-semibold text-ink">
+              {section.key === "projects" ? "Featured" : "Highlighted"}
+            </dd>
+          </div>
+        )}
+      </dl>
+    </li>
+  );
+}
+
 function ItemEditor({
   section,
   entry,
   index,
+  firstField,
   update,
   remove,
   upload,
@@ -100,82 +171,58 @@ function ItemEditor({
 }) {
   const title = entry[section.name]?.trim() || section.item;
   return (
-    <li className="rounded-2xl border border-line bg-surface p-4 sm:p-6">
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          {section.key === "team" && (
-            <Avatar name={title} src={entry.image} alt="" />
-          )}
-          <h2 className="min-w-0 wrap-anywhere font-semibold">{title}</h2>
-          {section.key === "projects" && index === 0 && (
-            <span className="rounded-full bg-[#d7f36c] px-2 py-1 text-xs font-semibold text-[#28340a]">
-              Featured
-            </span>
-          )}
-        </div>
-        <div className="flex flex-wrap gap-1">
-          {section.key === "projects" && index > 0 && (
-            <Button variant="ghost" size="sm" onClick={feature}>
-              Set as Featured
-            </Button>
-          )}
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-danger"
-            onClick={() => {
-              if (
-                window.confirm(
-                  `Remove “${title}”? Save changes to publish the removal.`,
-                )
-              )
-                remove();
-            }}
-          >
-            <Trash2 size={15} aria-hidden="true" /> Remove
-          </Button>
-        </div>
-      </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {section.fields.map(([key, label]) => (
-          <div
-            key={key}
-            className={
-              key === "detail" || key === "description"
-                ? "sm:col-span-2"
-                : undefined
-            }
-          >
+    <section
+      className="min-w-0 rounded-[28px] bg-surface p-4 sm:p-5"
+      aria-labelledby="kitchen-edit-title"
+    >
+      {section.key === "projects" && entry.image && (
+        <img
+          src={entry.image}
+          alt=""
+          width="480"
+          height="270"
+          className="mb-4 aspect-video w-full rounded-2xl bg-subtle object-contain"
+        />
+      )}
+      <h2 id="kitchen-edit-title" className="mb-4 text-lg font-semibold">
+        Edit {section.item}
+      </h2>
+      <div className="grid gap-3">
+        {section.fields.map(([key, label]) =>
+          key === "detail" || key === "description" ? (
+            <label key={key} className="grid gap-1.5 text-sm font-medium">
+              {label}
+              <textarea
+                name={key}
+                rows={3}
+                autoComplete="off"
+                value={entry[key] ?? ""}
+                onChange={(event) => update(key, event.target.value)}
+                className={`w-full resize-y rounded-md border border-line bg-surface px-3 py-2 font-normal text-ink ${focus}`}
+              />
+            </label>
+          ) : (
             <Input
+              key={key}
+              ref={key === section.name ? firstField : undefined}
               label={label}
               name={key}
               autoComplete="off"
               value={entry[key] ?? ""}
               onChange={(event) => update(key, event.target.value)}
             />
-          </div>
-        ))}
+          ),
+        )}
         {section.image && (
-          <div className="flex flex-wrap items-end gap-3 sm:col-span-2">
-            {entry.image && section.key === "projects" && (
-              <img
-                src={entry.image}
-                alt=""
-                width="56"
-                height="40"
-                className="h-10 w-14 rounded-md object-cover"
-              />
-            )}
-            <div className="min-w-0 flex-1">
-              <Input
-                label={section.image}
-                name="image"
-                autoComplete="off"
-                value={entry.image ?? ""}
-                onChange={(event) => update("image", event.target.value)}
-              />
-            </div>
-            <label className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-line px-3 text-sm font-medium hover:bg-subtle focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary">
+          <div className="grid min-w-0 gap-2">
+            <Input
+              label={section.image}
+              name="image"
+              autoComplete="off"
+              value={entry.image ?? ""}
+              onChange={(event) => update("image", event.target.value)}
+            />
+            <label className="inline-flex min-h-10 w-fit cursor-pointer items-center gap-2 rounded-full border border-line px-3 text-sm font-medium hover:bg-subtle focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary">
               <Upload size={15} aria-hidden="true" /> Upload
               <span className="sr-only"> {section.image}</span>
               <input
@@ -193,7 +240,7 @@ function ItemEditor({
           </div>
         )}
         {section.key === "plans" && (
-          <label className="inline-flex w-fit items-center gap-2 text-sm font-medium">
+          <label className="inline-flex min-h-10 w-fit items-center gap-2 text-sm font-medium">
             <input
               type="checkbox"
               className={focus}
@@ -203,8 +250,56 @@ function ItemEditor({
             Highlight This Plan
           </label>
         )}
+        <div className="mt-1 flex flex-wrap justify-between gap-2 border-t border-line pt-3">
+          {section.key === "projects" && index > 0 && (
+            <Button
+              variant="secondary"
+              className="rounded-full!"
+              onClick={feature}
+            >
+              Set as Featured
+            </Button>
+          )}
+          <Button
+            variant="ghost"
+            className="rounded-full! text-danger"
+            onClick={() => {
+              if (
+                window.confirm(
+                  `Remove “${title}”? Save changes to publish the removal.`,
+                )
+              )
+                remove();
+            }}
+          >
+            <Trash2 size={15} aria-hidden="true" /> Remove
+          </Button>
+        </div>
       </div>
-    </li>
+    </section>
+  );
+}
+
+function SectionNavigation({ active, rail, close }) {
+  return (
+    <nav
+      aria-label="Landing page sections"
+      className={rail ? "sticky top-6 grid gap-2" : "grid gap-2 p-1"}
+    >
+      {sections.map(({ id, title, icon: Icon }) => (
+        <a
+          key={id}
+          href={`#${id}`}
+          title={rail ? title : undefined}
+          aria-current={active === id ? "page" : undefined}
+          onClick={close}
+          className={`flex min-h-12 items-center gap-3 rounded-full transition-colors ${focus} ${rail ? "w-12 justify-center" : "px-4 text-sm font-medium"} ${active === id ? "bg-primary text-on-primary hover:bg-primary-strong" : "bg-surface text-ink hover:bg-subtle"}`}
+        >
+          <Icon size={20} aria-hidden="true" />
+          <span className={rail ? "sr-only" : undefined}>{title}</span>
+        </a>
+      ))}
+    </nav>
   );
 }
 
@@ -215,8 +310,16 @@ export default function ContentEditor() {
   const [saved, setSaved] = useState(null);
   const [busy, setBusy] = useState("");
   const [loadError, setLoadError] = useState("");
+  const [selection, setSelection] = useState({});
+  const firstField = useRef(null);
+  const addButton = useRef(null);
   const dirty = data !== saved;
   const entries = data?.[section.key] ?? [];
+  const selectedIndex = Math.min(
+    selection[section.key] ?? 0,
+    entries.length - 1,
+  );
+  const selectedEntry = entries[selectedIndex];
 
   useEffect(() => {
     const controller = new AbortController();
@@ -265,12 +368,43 @@ export default function ContentEditor() {
     );
   }
 
+  function editEntry(index, key = section.key) {
+    setSelection((current) => ({ ...current, [key]: index }));
+    requestAnimationFrame(() => firstField.current?.focus());
+  }
+
+  function addEntry() {
+    const entry = Object.fromEntries(section.fields.map(([key]) => [key, ""]));
+    if (section.image) entry.image = "";
+    if (section.key === "plans") entry.highlight = false;
+    editList((items) => [...items, entry]);
+    editEntry(entries.length);
+  }
+
+  function removeEntry() {
+    editList((items) => items.filter((_, index) => index !== selectedIndex));
+    if (entries.length === 1) addButton.current?.focus();
+    else editEntry(Math.min(selectedIndex, entries.length - 2));
+  }
+
+  function featureEntry() {
+    editList((items) => [
+      items[selectedIndex],
+      ...items.filter((_, index) => index !== selectedIndex),
+    ]);
+    editEntry(0);
+  }
+
   async function save() {
     const empty = sections.find(({ key, name }) =>
       data[key].some((entry) => !entry[name]?.trim()),
     );
     if (empty) {
       window.location.hash = empty.id;
+      editEntry(
+        data[empty.key].findIndex((entry) => !entry[empty.name]?.trim()),
+        empty.key,
+      );
       notice(
         "Add a name before saving",
         `Every ${empty.item.toLowerCase()} needs a name.`,
@@ -337,59 +471,97 @@ export default function ContentEditor() {
       >
         Skip to content
       </a>
-      <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">
-          <div className="flex items-center gap-2 font-semibold">
-            <img src="/img/mark-baseec.svg" width="34" height="34" alt="" />
-            Baseec Kitchen
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <a
-              href="/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium hover:bg-subtle ${focus}`}
-            >
-              View Landing Page <ExternalLink size={15} aria-hidden="true" />
-            </a>
-            <Button
-              className="size-10 px-0"
-              variant="ghost"
-              aria-label="Sign Out"
-              title="Sign Out"
-              onClick={signOut}
-              disabled={Boolean(busy)}
-            >
-              <LogOut size={18} aria-hidden="true" />
-            </Button>
-          </div>
+      <header className="mx-auto flex h-20 max-w-[100rem] min-w-0 items-center gap-2 px-3 sm:gap-4 lg:px-6">
+        <div className="lg:hidden">
+          <Drawer
+            id={navDrawer}
+            title="Landing Page Sections"
+            side="left"
+            trigger={
+              <button
+                type="button"
+                className={roundControl}
+                aria-label="Open menu"
+                aria-haspopup="dialog"
+                aria-controls={navDrawer}
+              >
+                <Menu size={20} aria-hidden="true" />
+              </button>
+            }
+          >
+            <SectionNavigation
+              active={section.id}
+              close={() => document.getElementById(navDrawer)?.close()}
+            />
+          </Drawer>
+        </div>
+        <div className="flex min-w-0 shrink-0 items-center gap-2 font-bold tracking-tight">
+          <img
+            src="/img/mark-baseec.svg"
+            width="42"
+            height="42"
+            alt=""
+            className="size-9 sm:size-11"
+          />
+          <p>
+            <span className="hidden sm:inline">Baseec </span>Kitchen
+          </p>
+        </div>
+
+        <dl className="mx-auto hidden min-w-0 max-w-2xl flex-1 items-center justify-between gap-5 rounded-full bg-(--kitchen-night) px-6 py-2 text-(--kitchen-on-night) lg:flex">
+          {sections.map(({ title, key }) => (
+            <div key={key} className="flex min-w-0 items-center gap-2.5">
+              <dt className="text-sm font-medium">{title}</dt>
+              <dd className="grid min-h-8 min-w-8 place-items-center rounded-full bg-(--kitchen-lime) px-2 text-sm font-semibold text-(--kitchen-lime-ink) tabular-nums">
+                {data ? formatCount.format(data[key].length) : "—"}
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={roundControl}
+            aria-label="View Landing Page (opens in a new tab)"
+            title="View Landing Page"
+          >
+            <ExternalLink size={18} aria-hidden="true" />
+          </a>
+          <button
+            type="button"
+            className={`${roundControl} disabled:opacity-50`}
+            aria-label="Sign Out"
+            title="Sign Out"
+            onClick={signOut}
+            disabled={Boolean(busy)}
+          >
+            <LogOut size={18} aria-hidden="true" />
+          </button>
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-6 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-10 md:px-8 md:py-10">
-        <nav
-          aria-label="Landing page sections"
-          className="flex flex-wrap content-start gap-1 md:flex-col"
-        >
-          {sections.map(({ id, title, icon: Icon }) => (
-            <a
-              key={id}
-              href={`#${id}`}
-              aria-current={section.id === id ? "page" : undefined}
-              className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium ${focus} ${section.id === id ? "bg-primary text-on-primary" : "text-muted hover:bg-subtle hover:text-ink"}`}
-            >
-              <Icon size={17} aria-hidden="true" /> {title}
-            </a>
-          ))}
-        </nav>
+      <div className="mx-auto grid max-w-[100rem] grid-cols-1 gap-5 px-4 pb-10 lg:grid-cols-[48px_minmax(0,1fr)] lg:gap-6 lg:px-6">
+        <div className="hidden lg:block">
+          <SectionNavigation active={section.id} rail />
+        </div>
 
         <main id="kitchen-main" tabIndex={-1} className="min-w-0 scroll-mt-4">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
-            <div>
-              <h1 className="text-balance text-3xl font-bold tracking-tight sm:text-[2.75rem]">
+          <div className="mb-7 flex min-w-0 flex-wrap items-end justify-between gap-x-8 gap-y-4 pt-2">
+            <div className="flex min-w-0 flex-wrap items-end gap-x-4 gap-y-3">
+              <h1 className="min-w-0 text-balance text-[clamp(1.625rem,5.4vw,3.5rem)] leading-none font-extrabold tracking-[0.1em] uppercase">
                 {section.title}
               </h1>
-              <p className="mt-2 text-sm text-muted">{section.description}</p>
+              <Button
+                ref={addButton}
+                className="rounded-full!"
+                onClick={addEntry}
+                disabled={!data || Boolean(busy)}
+              >
+                <Plus size={16} aria-hidden="true" /> Add {section.item}
+              </Button>
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <span role="status" className="text-sm text-muted">
@@ -400,6 +572,8 @@ export default function ContentEditor() {
                     : ""}
               </span>
               <Button
+                className="rounded-full!"
+                variant="secondary"
                 onClick={save}
                 disabled={!data || !dirty || Boolean(busy)}
               >
@@ -412,11 +586,11 @@ export default function ContentEditor() {
           {loadError ? (
             <div
               role="alert"
-              className="grid gap-3 rounded-2xl border border-line bg-surface p-5"
+              className="grid max-w-lg gap-3 rounded-[28px] bg-surface p-5"
             >
               <p>{loadError}</p>
               <Button
-                className="w-fit"
+                className="w-fit rounded-full!"
                 variant="secondary"
                 onClick={() => window.location.reload()}
               >
@@ -428,54 +602,68 @@ export default function ContentEditor() {
               Loading content…
             </p>
           ) : (
-            <fieldset className="min-w-0" disabled={Boolean(busy)}>
-              <legend className="sr-only">{section.title} content</legend>
-              {entries.length === 0 ? (
-                <p className="rounded-2xl border border-dashed border-line p-6 text-muted">
-                  No entries yet.
-                </p>
-              ) : (
-                <ul className="grid gap-4">
-                  {entries.map((entry, index) => (
-                    <ItemEditor
-                      key={`${section.key}-${index}`}
-                      section={section}
-                      entry={entry}
-                      index={index}
-                      update={(key, value) => update(index, key, value)}
-                      upload={(file) => upload(index, file)}
-                      remove={() =>
-                        editList((items) =>
-                          items.filter((_, itemIndex) => itemIndex !== index),
-                        )
-                      }
-                      feature={() =>
-                        editList((items) => [
-                          items[index],
-                          ...items.filter(
-                            (_, itemIndex) => itemIndex !== index,
-                          ),
-                        ])
-                      }
-                    />
-                  ))}
-                </ul>
-              )}
-              <Button
-                variant="secondary"
-                className="mt-4"
-                onClick={() => {
-                  const entry = Object.fromEntries(
-                    section.fields.map(([key]) => [key, ""]),
-                  );
-                  if (section.image) entry.image = "";
-                  if (section.key === "plans") entry.highlight = false;
-                  editList((items) => [...items, entry]);
-                }}
+            <div className="grid min-w-0 grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(300px,350px)] xl:gap-6">
+              <div className="min-w-0">
+                {entries.length === 0 ? (
+                  <p className="rounded-[28px] border border-dashed border-line p-6 text-muted">
+                    No entries yet.
+                  </p>
+                ) : (
+                  <ul
+                    aria-label={section.title}
+                    className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4"
+                  >
+                    {entries.map((entry, index) => (
+                      <EntryCard
+                        key={index}
+                        section={section}
+                        entry={entry}
+                        index={index}
+                        selected={selectedIndex === index}
+                        onSelect={() => editEntry(index)}
+                      />
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <aside
+                aria-label="Content editor"
+                className="grid min-w-0 grid-cols-1 gap-4"
               >
-                <Plus size={16} aria-hidden="true" /> Add {section.item}
-              </Button>
-            </fieldset>
+                {selectedEntry && (
+                  <fieldset className="min-w-0" disabled={Boolean(busy)}>
+                    <legend className="sr-only">{section.item} fields</legend>
+                    <ItemEditor
+                      key={section.key}
+                      section={section}
+                      entry={selectedEntry}
+                      index={selectedIndex}
+                      firstField={firstField}
+                      update={(key, value) => update(selectedIndex, key, value)}
+                      upload={(file) => upload(selectedIndex, file)}
+                      remove={removeEntry}
+                      feature={featureEntry}
+                    />
+                  </fieldset>
+                )}
+                <a
+                  href={section.destination.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`flex items-center justify-between gap-3 rounded-[28px] bg-(--kitchen-night) p-5 text-(--kitchen-on-night) ring-1 ring-line hover:brightness-125 ${focus}`}
+                >
+                  <div>
+                    <p className="font-semibold">{section.destination.label}</p>
+                    <p className="text-sm text-(--kitchen-night-muted)">
+                      View Section on Landing Page
+                    </p>
+                  </div>
+                  <span className="sr-only">(opens in a new tab)</span>
+                  <ArrowUpRight size={19} aria-hidden="true" />
+                </a>
+              </aside>
+            </div>
           )}
         </main>
       </div>
