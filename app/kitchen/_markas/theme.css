@@ -1,0 +1,74 @@
+.pipeline-theme {
+  --markas-canvas: #f4f4f1;
+  --markas-surface: #ffffff;
+  --markas-subtle: #ecece8;
+  --markas-line: #e2e2dd;
+  --markas-ink: #121412;
+  --markas-muted: #5e625d;
+  --markas-faint: #6b6f6a;
+  --markas-primary: #121412;
+  --markas-primary-strong: #2c312c;
+  --markas-on-primary: #ffffff;
+  --markas-primary-soft: #ececea;
+  --markas-primary-line: #d2d4cf;
+  --markas-success: #3fa463;
+  --markas-warning: #b54708;
+  --markas-danger: #b42318;
+}
+
+.pipeline-theme a {
+  color: revert-layer;
+}
+
+.pipeline-theme :is(button, a, input, select, textarea) {
+  touch-action: manipulation;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pipeline-theme :is(button, a, input, select, textarea) {
+    transition-duration: 0s;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .pipeline-theme {
+    color-scheme: dark;
+    --markas-canvas: #0e110e;
+    --markas-surface: #151915;
+    --markas-subtle: #1c211c;
+    --markas-line: #2a302a;
+    --markas-ink: #f2f4f1;
+    --markas-muted: #a3a9a2;
+    --markas-faint: #808780;
+    --markas-primary: #f2f4f1;
+    --markas-primary-strong: #d6dad5;
+    --markas-on-primary: #0e110e;
+    --markas-primary-soft: #232823;
+    --markas-primary-line: #3a403a;
+    --markas-success: #4cc074;
+    --markas-warning: #fdb022;
+    --markas-danger: #f97066;
+  }
+}
+
+@theme {
+  --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.08), 0 1px 2px rgb(0 0 0 / 0.04);
+}
+
+@theme inline {
+  --color-canvas: var(--markas-canvas);
+  --color-surface: var(--markas-surface);
+  --color-subtle: var(--markas-subtle);
+  --color-line: var(--markas-line);
+  --color-ink: var(--markas-ink);
+  --color-muted: var(--markas-muted);
+  --color-faint: var(--markas-faint);
+  --color-primary: var(--markas-primary);
+  --color-primary-strong: var(--markas-primary-strong);
+  --color-on-primary: var(--markas-on-primary);
+  --color-primary-soft: var(--markas-primary-soft);
+  --color-primary-line: var(--markas-primary-line);
+  --color-success: var(--markas-success);
+  --color-warning: var(--markas-warning);
+  --color-danger: var(--markas-danger);
+}

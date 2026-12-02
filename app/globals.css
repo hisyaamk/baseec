@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./kitchen/_markas/theme.css";
 
 :root {
   --page-text: #1e293b;
