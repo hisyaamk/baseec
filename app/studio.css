@@ -1272,6 +1272,81 @@ html.lenis body {
 .bs .studio-body > .text-link {
   margin-top: 32px;
 }
+.bs .cms-case-link,
+.bs .cms-work-list {
+  margin-top: 28px;
+}
+.bs .cms-work-list {
+  border-top: 1px solid var(--border-subtle);
+}
+.bs .cms-work-item,
+.bs .cms-team-member {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.bs .cms-work-item {
+  width: 100%;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  cursor: pointer;
+}
+.bs .cms-work-item:hover {
+  background: var(--bg-sunken-soft);
+}
+.bs .cms-work-item img {
+  flex: 0 0 auto;
+  width: clamp(64px, 16vw, 112px);
+  aspect-ratio: 14 / 9;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+.bs .cms-work-item small {
+  display: block;
+  color: var(--text-secondary);
+}
+.bs .cms-work-item > :last-child {
+  margin-inline-start: auto;
+}
+.bs .cms-team-member img {
+  flex: 0 0 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.bs .cms-pricing {
+  border-top: 1px solid var(--border-subtle);
+}
+.bs .cms-pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 16px;
+  margin-block: 24px;
+}
+.bs .cms-pricing-grid li {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  overflow-wrap: anywhere;
+}
+.bs .cms-pricing-grid li.cms-plan-highlight {
+  background: var(--accent-default);
+  color: var(--text-primary);
+}
+.bs .cms-pricing-grid h3,
+.bs .cms-pricing-grid strong {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.bs #pricing {
+  scroll-margin-top: 5rem;
+}
 .bs .invitation {
   padding-top: 40px;
 }

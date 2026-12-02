@@ -1,33 +1,18 @@
-import { NextResponse } from 'next/server';
-import { SignJWT, jwtVerify } from 'jose';
-
-const secretKey = new TextEncoder().encode(process.env.JWT_SECRET || 'baseec_super_secret_key_123!');
+import { NextResponse } from "next/server";
+import { adminCookie, hasAdminSession } from "./lib/admin-auth";
 
 export async function middleware(request) {
-  const path = request.nextUrl.pathname;
-  
-  // Protect /kitchen routes except /kitchen/login
-  if (path.startsWith('/kitchen') && path !== '/kitchen/login') {
-    const token = request.cookies.get('admin_token')?.value;
-    
-    if (!token) {
-      return NextResponse.redirect(new URL('/kitchen/login', request.url));
-    }
-    
-    try {
-      await jwtVerify(token, secretKey);
-      return NextResponse.next();
-    } catch (error) {
-      // Invalid token
-      const response = NextResponse.redirect(new URL('/kitchen/login', request.url));
-      response.cookies.delete('admin_token');
-      return response;
-    }
+  if (
+    request.nextUrl.pathname === "/kitchen/login" ||
+    (await hasAdminSession(request))
+  ) {
+    return NextResponse.next();
   }
-  
-  return NextResponse.next();
+  const response = NextResponse.redirect(
+    new URL("/kitchen/login", request.url),
+  );
+  response.cookies.delete(adminCookie);
+  return response;
 }
 
-export const config = {
-  matcher: ['/kitchen/:path*'],
-};
+export const config = { matcher: ["/kitchen/:path*"] };

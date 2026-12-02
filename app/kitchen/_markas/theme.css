@@ -1,4 +1,4 @@
-.pipeline-theme {
+.kitchen-theme {
   --markas-canvas: #f4f4f1;
   --markas-surface: #ffffff;
   --markas-subtle: #ecece8;
@@ -16,22 +16,22 @@
   --markas-danger: #b42318;
 }
 
-.pipeline-theme a {
+.kitchen-theme a {
   color: revert-layer;
 }
 
-.pipeline-theme :is(button, a, input, select, textarea) {
+.kitchen-theme :is(button, a, input, select, textarea) {
   touch-action: manipulation;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pipeline-theme :is(button, a, input, select, textarea) {
+  .kitchen-theme :is(button, a, input, select, textarea) {
     transition-duration: 0s;
   }
 }
 
 @media (prefers-color-scheme: dark) {
-  .pipeline-theme {
+  .kitchen-theme {
     color-scheme: dark;
     --markas-canvas: #0e110e;
     --markas-surface: #151915;

@@ -11,6 +11,11 @@ npm run dev
 
 Open `http://localhost:3000`.
 
+### Kitchen Content Editor
+
+Set `ADMIN_PASSWORD` and a random `JWT_SECRET` in `.env.local`, then sign in at `/kitchen/login`.
+Use `/kitchen` to publish Projects, Teams, and Pricing Plans to the home page.
+
 ### Contact Form Email Setup
 
 The contact form now sends submissions to your business inbox using SMTP.

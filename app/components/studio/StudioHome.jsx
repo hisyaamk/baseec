@@ -202,7 +202,7 @@ function MiniTimeline({ items }) {
   );
 }
 
-export default function StudioHome({ projects = [], team = [] }) {
+export default function StudioHome({ projects = [], team = [], plans = [] }) {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [historyTab, setHistoryTab] = useState("then");
   const [pressedKey, setPressedKey] = useState("");
@@ -380,7 +380,7 @@ export default function StudioHome({ projects = [], team = [] }) {
       },
       { rootMargin: "-15% 0px -55% 0px", threshold: 0 },
     );
-    ["work", "services", "studio"].forEach((id) => {
+    ["work", "services", "studio", "pricing"].forEach((id) => {
       const element = document.getElementById(id);
       if (element) observer.observe(element);
     });
@@ -944,15 +944,12 @@ export default function StudioHome({ projects = [], team = [] }) {
               </h2>
             </div>
             <p className="section-lede">
-              {isCalcura
-                ? "Calcura is a medical calculator built to be fast, reliable, and comprehensive for healthcare professionals, at the point of care."
-                : featureProject
-                  ? featureProject.detail
-                  : "New case studies will be published here when they are ready."}
+              {featureProject?.detail ||
+                "New case studies will be published here when they are ready."}
             </p>
           </div>
 
-          {featureProject ? (
+          {featureProject?.image ? (
             <figure className="product-frame bs-reveal">
               <button
                 className="product-link"
@@ -976,7 +973,28 @@ export default function StudioHome({ projects = [], team = [] }) {
                 {featureProject.title} case study preview.
               </figcaption>
             </figure>
+          ) : featureProject ? (
+            <button className="text-link cms-case-link" type="button" aria-haspopup="dialog" onClick={() => setCaseProject(featureProject)}>
+              Open {featureProject.title} <span aria-hidden="true">↗</span>
+            </button>
           ) : null}
+
+          {projects.length > 1 && (
+            <ul className="cms-work-list" aria-label="More projects">
+              {projects.slice(1).map((project, index) => (
+                <li key={index}>
+                  <button type="button" aria-haspopup="dialog" className="cms-work-item" onClick={() => setCaseProject(project)}>
+                    {project.image && <img src={project.image} alt="" width="112" height="72" loading="lazy" decoding="async" />}
+                    <span>
+                      <strong>{project.title}</strong>
+                      {project.type && <small>{project.type}</small>}
+                    </span>
+                    <span aria-hidden="true">↗</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
 
           <p className="community-discovery">
             <a className="text-link" href="/contact">
@@ -1094,17 +1112,38 @@ export default function StudioHome({ projects = [], team = [] }) {
               systems, and we stay close to the work after launch.
             </p>
             <div className="principles">
-              {team.map((member) => (
-                <p key={member.name}>
-                  <strong>{member.name}</strong>
-                  <span>{member.role}.</span>
-                </p>
+              {team.map((member, index) => (
+                <div className="cms-team-member" key={index}>
+                  {member.image && <img src={member.image} alt="" width="48" height="48" loading="lazy" decoding="async" />}
+                  <p>
+                    <strong>{member.name}</strong>
+                    {member.role && <span>{member.role}</span>}
+                  </p>
+                </div>
               ))}
             </div>
             <a className="text-link" href="mailto:baseecbase@gmail.com">
               Start a conversation <span aria-hidden="true">↗</span>
             </a>
           </div>
+        </section>
+
+        <section className="section wrap cms-pricing" id="pricing" aria-labelledby="pricing-title">
+          <h2 id="pricing-title">Pricing Plans</h2>
+          {plans.length ? (
+            <ul className="cms-pricing-grid">
+              {plans.map((plan, index) => (
+                <li key={index} className={plan.highlight ? "cms-plan-highlight" : undefined}>
+                  <h3>{plan.title}</h3>
+                  {plan.description && <p>{plan.description}</p>}
+                  {plan.range && <strong>{plan.range}</strong>}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="section-lede">Get in touch for project pricing.</p>
+          )}
+          <a className="text-link" href="/contact">Discuss Your Project <span aria-hidden="true">↗</span></a>
         </section>
 
         <section className="motion-study" id="what-we-make" aria-labelledby="make-title" ref={studyRef}>
@@ -1194,12 +1233,9 @@ export default function StudioHome({ projects = [], team = [] }) {
                 ×
               </button>
             </div>
-            <img
-              src={caseProject.image}
-              width="1917"
-              height="1028"
-              alt={`${caseProject.title} screenshot.`}
-            />
+            {caseProject.image && (
+              <img src={caseProject.image} width="1917" height="1028" alt={`${caseProject.title} screenshot.`} />
+            )}
             <h2 id="case-title">{caseProject.title}</h2>
             <p>{caseProject.detail}</p>
             <p className="case-open-link">

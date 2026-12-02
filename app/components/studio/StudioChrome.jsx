@@ -1,6 +1,7 @@
 const navLinks = [
   { label: "Work", href: "#work", section: "work" },
   { label: "Studio", href: "#studio", section: "studio" },
+  { label: "Pricing", href: "#pricing", section: "pricing" },
   { label: "Contact", href: "/contact", section: "contact" },
 ];
 

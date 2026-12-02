@@ -11,6 +11,7 @@ export default async function HomePage() {
     <StudioHome
       projects={content?.projects || []}
       team={content?.team || []}
+      plans={content?.plans || []}
     />
   );
 }

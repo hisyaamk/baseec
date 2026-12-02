@@ -1,17 +1,17 @@
-import Pipeline from "./Pipeline";
+import ContentEditor from "./ContentEditor";
 
 export const metadata = {
-  title: "Pipeline | Baseec Kitchen",
-  description: "Lead and call center CRM workspace",
+  title: "Kitchen | Baseec Tech",
+  description: "Manage the Baseec Tech landing page",
 };
 
 export const viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#eceef0" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0d0b" },
+    { media: "(prefers-color-scheme: light)", color: "#f4f4f1" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e110e" },
   ],
 };
 
 export default function KitchenPage() {
-  return <Pipeline />;
+  return <ContentEditor />;
 }
