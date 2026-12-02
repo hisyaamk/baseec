@@ -1,7 +1,7 @@
 export default function FloatingCta() {
   return (
     <a
-      href="/link"
+      href="/contact"
       className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-full border border-indigo-200 bg-white/80 px-5 py-3 text-sm font-semibold text-blue-600 shadow-lg backdrop-blur-lg transition hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(99,102,241,0.25)]"
     >
       Discuss Project

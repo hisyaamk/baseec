@@ -103,7 +103,7 @@ export default function Navbar() {
         </nav>
 
         <a
-          href="/link"
+          href="/contact"
           className="ml-1 flex items-center gap-2 rounded-full bg-blue-500 px-5 py-2 text-sm font-semibold text-white transition hover:bg-blue-600"
         >
           <span className="text-white">Get in Touch</span>

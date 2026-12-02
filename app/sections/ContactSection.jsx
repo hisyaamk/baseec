@@ -158,7 +158,7 @@ export default function ContactSection() {
               >
                 Or Email Directly
               </a>
-              <a href="/link" className="btn-pill border border-slate-200 bg-white text-slate-700">
+              <a href="/contact" className="btn-pill border border-slate-200 bg-white text-slate-700">
                 Open Contact Links
               </a>
             </div>
