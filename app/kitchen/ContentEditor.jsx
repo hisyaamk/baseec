@@ -13,6 +13,7 @@ import {
   Trash2,
   Upload,
   Users,
+  X,
 } from "lucide-react";
 import { Avatar } from "./_markas/Avatar";
 import { Button } from "./_markas/Button";
@@ -72,7 +73,7 @@ const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 const roundControl = `inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-surface text-ink transition-colors hover:bg-subtle ${focus}`;
 const navDrawer = "kitchen-navigation";
-const formatCount = new Intl.NumberFormat("en");
+const editorDialog = "kitchen-editor";
 const notice = (title, description, variant = "success") =>
   toast({ title, description, variant });
 
@@ -98,7 +99,7 @@ async function request(url, options = {}) {
 }
 
 // Card and navigation geometry adapted from Markas UI Pipeline. See _markas/LICENSE.
-function EntryCard({ section, entry, index, selected, onSelect }) {
+function EntryCard({ section, entry, index, onEdit, disabled }) {
   const title = entry[section.name]?.trim() || `Untitled ${section.item}`;
   const Icon = section.icon;
   const highlighted =
@@ -108,14 +109,14 @@ function EntryCard({ section, entry, index, selected, onSelect }) {
 
   return (
     <li
-      className={`relative min-w-0 rounded-[28px] p-5 ${selected ? "bg-(--kitchen-lime) text-(--kitchen-lime-ink)" : "bg-surface text-ink"}`}
+      className={`relative min-w-0 rounded-[28px] p-5 ${highlighted ? "bg-(--kitchen-lime) text-(--kitchen-lime-ink)" : "bg-surface text-ink"}`}
     >
       <div className="flex min-w-0 items-center gap-3 pr-10">
         {section.key === "team" ? (
           <Avatar name={title} src={entry.image} alt="" size="lg" />
         ) : (
           <span
-            className={`grid size-11 shrink-0 place-items-center rounded-2xl ${selected ? "bg-white/80" : "bg-subtle"}`}
+            className={`grid size-11 shrink-0 place-items-center rounded-2xl ${highlighted ? "bg-white/80" : "bg-subtle"}`}
           >
             <Icon size={19} aria-hidden="true" />
           </span>
@@ -129,8 +130,9 @@ function EntryCard({ section, entry, index, selected, onSelect }) {
           type="button"
           className={roundControl}
           aria-label={`Edit ${title}`}
-          aria-pressed={selected}
-          onClick={onSelect}
+          aria-haspopup="dialog"
+          onClick={onEdit}
+          disabled={disabled}
         >
           <ArrowUpRight size={19} aria-hidden="true" />
         </button>
@@ -138,7 +140,7 @@ function EntryCard({ section, entry, index, selected, onSelect }) {
       <dl className="mt-6 flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <dt
-            className={`text-xs ${selected ? "text-(--kitchen-lime-ink)" : "text-muted"}`}
+            className={`text-xs ${highlighted ? "text-(--kitchen-lime-ink)" : "text-muted"}`}
           >
             {section.summary[0]}
           </dt>
@@ -159,147 +161,282 @@ function EntryCard({ section, entry, index, selected, onSelect }) {
   );
 }
 
-function ItemEditor({
-  section,
-  entry,
-  index,
-  firstField,
-  update,
-  remove,
-  upload,
-  feature,
-}) {
-  const title = entry[section.name]?.trim() || section.item;
+function ItemEditor({ section, initial, index, onApply, onRemove, onClose }) {
+  const dialogRef = useRef(null);
+  const firstField = useRef(null);
+  const [draft, setDraft] = useState(initial);
+  const [featured, setFeatured] = useState(false);
+  const [nameError, setNameError] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [uploadStatus, setUploadStatus] = useState(null);
+  const creating = index === null;
+  const title = `${creating ? "Add" : "Edit"} ${section.item}`;
+  const dirty = draft !== initial || featured;
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog.open) {
+      dialog.showModal();
+      if (window.matchMedia("(pointer: fine)").matches)
+        firstField.current?.focus();
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!dirty) return;
+    function warn(event) {
+      event.preventDefault();
+      event.returnValue = "";
+    }
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  function update(key, value) {
+    setDraft((current) => ({ ...current, [key]: value }));
+    if (key === section.name) setNameError("");
+  }
+
+  async function upload(file) {
+    const body = new FormData();
+    body.append("file", file);
+    setUploading(true);
+    setUploadStatus(null);
+
+    try {
+      const { url } = await request("/api/upload", { method: "POST", body });
+      update("image", url);
+      setUploadStatus({ text: "Image uploaded." });
+    } catch (error) {
+      setUploadStatus({ text: error.message, error: true });
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  function submit(event) {
+    event.preventDefault();
+    if (uploading) return;
+    const name = draft[section.name]?.trim();
+    if (!name) {
+      setNameError(`Enter a name for this ${section.item.toLowerCase()}.`);
+      firstField.current?.focus();
+      return;
+    }
+    onApply({ ...draft, [section.name]: name }, featured);
+    dialogRef.current.close();
+  }
+
+  function remove() {
+    const name = initial[section.name]?.trim() || section.item;
+    if (
+      window.confirm(`Remove “${name}”? Save changes to publish the removal.`)
+    ) {
+      dialogRef.current.close();
+      onRemove();
+    }
+  }
+
   return (
-    <section
-      className="min-w-0 rounded-[28px] bg-surface p-4 sm:p-5"
-      aria-labelledby="kitchen-edit-title"
+    <dialog
+      ref={dialogRef}
+      id={editorDialog}
+      aria-labelledby="kitchen-editor-title"
+      onCancel={(event) => {
+        if (uploading) event.preventDefault();
+      }}
+      onClose={onClose}
+      className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto overscroll-contain rounded-[28px] bg-surface text-ink shadow-overlay backdrop:bg-black/40"
     >
-      {section.key === "projects" && entry.image && (
-        <img
-          src={entry.image}
-          alt=""
-          width="480"
-          height="270"
-          className="mb-4 aspect-video w-full rounded-2xl bg-subtle object-contain"
-        />
-      )}
-      <h2 id="kitchen-edit-title" className="mb-4 text-lg font-semibold">
-        Edit {section.item}
-      </h2>
-      <div className="grid gap-3">
-        {section.fields.map(([key, label]) =>
-          key === "detail" || key === "description" ? (
-            <label key={key} className="grid gap-1.5 text-sm font-medium">
-              {label}
-              <textarea
+      <form onSubmit={submit} noValidate className="grid gap-4 p-5 sm:p-6">
+        <div className="flex items-center justify-between gap-3">
+          <h2
+            id="kitchen-editor-title"
+            className="text-balance text-xl font-semibold tracking-tight"
+          >
+            {title}
+          </h2>
+          <button
+            type="button"
+            aria-label="Close"
+            className={`inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-subtle hover:bg-line disabled:opacity-50 ${focus}`}
+            onClick={() => dialogRef.current.close()}
+            disabled={uploading}
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+
+        <fieldset className="grid min-w-0 gap-3" disabled={uploading}>
+          <legend className="sr-only">{section.item} fields</legend>
+          {section.fields.map(([key, label]) =>
+            key === "detail" || key === "description" ? (
+              <label key={key} className="grid gap-1.5 text-sm font-medium">
+                {label}
+                <textarea
+                  name={key}
+                  rows={3}
+                  autoComplete="off"
+                  value={draft[key] ?? ""}
+                  onChange={(event) => update(key, event.target.value)}
+                  className={`w-full resize-y rounded-md border border-line bg-surface px-3 py-2 font-normal text-ink ${focus}`}
+                />
+              </label>
+            ) : (
+              <Input
+                key={key}
+                ref={key === section.name ? firstField : undefined}
+                label={label}
                 name={key}
-                rows={3}
+                required={key === section.name}
+                error={key === section.name ? nameError : undefined}
                 autoComplete="off"
-                value={entry[key] ?? ""}
+                value={draft[key] ?? ""}
                 onChange={(event) => update(key, event.target.value)}
-                className={`w-full resize-y rounded-md border border-line bg-surface px-3 py-2 font-normal text-ink ${focus}`}
               />
-            </label>
-          ) : (
-            <Input
-              key={key}
-              ref={key === section.name ? firstField : undefined}
-              label={label}
-              name={key}
-              autoComplete="off"
-              value={entry[key] ?? ""}
-              onChange={(event) => update(key, event.target.value)}
-            />
-          ),
-        )}
-        {section.image && (
-          <div className="grid min-w-0 gap-2">
-            <Input
-              label={section.image}
-              name="image"
-              autoComplete="off"
-              value={entry.image ?? ""}
-              onChange={(event) => update("image", event.target.value)}
-            />
-            <label className="inline-flex min-h-10 w-fit cursor-pointer items-center gap-2 rounded-full border border-line px-3 text-sm font-medium hover:bg-subtle focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary">
-              <Upload size={15} aria-hidden="true" /> Upload
-              <span className="sr-only"> {section.image}</span>
+            ),
+          )}
+          {section.image && (
+            <div className="grid min-w-0 gap-2">
+              {section.key === "projects" && draft.image && (
+                <img
+                  src={draft.image}
+                  alt=""
+                  width="480"
+                  height="270"
+                  className="aspect-video max-h-36 w-full rounded-2xl bg-subtle object-contain"
+                />
+              )}
+              <Input
+                label={section.image}
+                name="image"
+                autoComplete="off"
+                value={draft.image ?? ""}
+                onChange={(event) => update("image", event.target.value)}
+              />
+              <label className="inline-flex min-h-10 w-fit cursor-pointer items-center gap-2 rounded-full border border-line px-3 text-sm font-medium hover:bg-subtle focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary">
+                <Upload size={15} aria-hidden="true" /> Upload
+                <span className="sr-only"> {section.image}</span>
+                <input
+                  type="file"
+                  name="file"
+                  className="sr-only"
+                  accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = "";
+                    if (file) upload(file);
+                  }}
+                />
+              </label>
+            </div>
+          )}
+          {section.key === "plans" && (
+            <label className="inline-flex min-h-10 w-fit items-center gap-2 text-sm font-medium">
               <input
-                type="file"
-                name="file"
-                className="sr-only"
-                accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  event.target.value = "";
-                  if (file) upload(file);
-                }}
+                type="checkbox"
+                className={focus}
+                checked={Boolean(draft.highlight)}
+                onChange={(event) => update("highlight", event.target.checked)}
               />
+              Highlight This Plan
             </label>
-          </div>
-        )}
-        {section.key === "plans" && (
-          <label className="inline-flex min-h-10 w-fit items-center gap-2 text-sm font-medium">
-            <input
-              type="checkbox"
-              className={focus}
-              checked={Boolean(entry.highlight)}
-              onChange={(event) => update("highlight", event.target.checked)}
-            />
-            Highlight This Plan
-          </label>
-        )}
-        <div className="mt-1 flex flex-wrap justify-between gap-2 border-t border-line pt-3">
-          {section.key === "projects" && index > 0 && (
-            <Button
-              variant="secondary"
-              className="rounded-full!"
-              onClick={feature}
-            >
+          )}
+          {section.key === "projects" && index !== 0 && (
+            <label className="inline-flex min-h-10 w-fit items-center gap-2 text-sm font-medium">
+              <input
+                type="checkbox"
+                className={focus}
+                checked={featured}
+                onChange={(event) => setFeatured(event.target.checked)}
+              />
               Set as Featured
+            </label>
+          )}
+        </fieldset>
+        <p
+          role="status"
+          className={`text-sm empty:hidden ${uploadStatus?.error ? "text-danger" : "text-muted"}`}
+        >
+          {uploading ? "Uploading image…" : uploadStatus?.text}
+        </p>
+
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-4">
+          {!creating && (
+            <Button
+              variant="ghost"
+              className="mr-auto rounded-full! text-danger"
+              onClick={remove}
+              disabled={uploading}
+            >
+              <Trash2 size={15} aria-hidden="true" /> Remove
             </Button>
           )}
           <Button
-            variant="ghost"
-            className="rounded-full! text-danger"
-            onClick={() => {
-              if (
-                window.confirm(
-                  `Remove “${title}”? Save changes to publish the removal.`,
-                )
-              )
-                remove();
-            }}
+            variant="secondary"
+            className="rounded-full!"
+            onClick={() => dialogRef.current.close()}
+            disabled={uploading}
           >
-            <Trash2 size={15} aria-hidden="true" /> Remove
+            Cancel
+          </Button>
+          <Button type="submit" className="rounded-full!" disabled={uploading}>
+            {creating ? title : "Apply Changes"}
           </Button>
         </div>
-      </div>
-    </section>
+      </form>
+    </dialog>
   );
 }
 
-function SectionNavigation({ active, rail, close }) {
+function SectionNavigation({ section, rail, close, onSignOut, busy }) {
+  const item = `flex min-h-12 items-center gap-3 rounded-full transition-colors ${focus} ${rail ? "w-12 justify-center" : "w-full px-4 text-left text-sm font-medium"}`;
+  const idle = "bg-surface text-ink hover:bg-subtle";
+
   return (
-    <nav
-      aria-label="Landing page sections"
-      className={rail ? "sticky top-6 grid gap-2" : "grid gap-2 p-1"}
-    >
-      {sections.map(({ id, title, icon: Icon }) => (
+    <div className="grid gap-3">
+      <nav aria-label="Landing page sections" className="grid gap-2">
+        {sections.map(({ id, title, icon: Icon }) => (
+          <a
+            key={id}
+            href={`#${id}`}
+            title={rail ? title : undefined}
+            aria-current={section.id === id ? "page" : undefined}
+            onClick={close}
+            className={`${item} ${section.id === id ? "bg-primary text-on-primary hover:bg-primary-strong" : idle}`}
+          >
+            <Icon size={20} aria-hidden="true" />
+            <span className={rail ? "sr-only" : undefined}>{title}</span>
+          </a>
+        ))}
+      </nav>
+      <div aria-hidden="true" className="h-px bg-line" />
+      <div className="grid gap-2">
         <a
-          key={id}
-          href={`#${id}`}
-          title={rail ? title : undefined}
-          aria-current={active === id ? "page" : undefined}
-          onClick={close}
-          className={`flex min-h-12 items-center gap-3 rounded-full transition-colors ${focus} ${rail ? "w-12 justify-center" : "px-4 text-sm font-medium"} ${active === id ? "bg-primary text-on-primary hover:bg-primary-strong" : "bg-surface text-ink hover:bg-subtle"}`}
+          href={section.destination.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={rail ? "View on Landing Page" : undefined}
+          className={`${item} ${idle}`}
         >
-          <Icon size={20} aria-hidden="true" />
-          <span className={rail ? "sr-only" : undefined}>{title}</span>
+          <ExternalLink size={19} aria-hidden="true" />
+          <span className={rail ? "sr-only" : undefined}>
+            View {section.destination.label} on Landing Page
+          </span>
+          <span className="sr-only">(opens in a new tab)</span>
         </a>
-      ))}
-    </nav>
+        <button
+          type="button"
+          title={rail ? "Sign Out" : undefined}
+          className={`${item} ${idle} disabled:opacity-50`}
+          onClick={onSignOut}
+          disabled={busy}
+        >
+          <LogOut size={19} aria-hidden="true" />
+          <span className={rail ? "sr-only" : undefined}>Sign Out</span>
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -310,16 +447,10 @@ export default function ContentEditor() {
   const [saved, setSaved] = useState(null);
   const [busy, setBusy] = useState("");
   const [loadError, setLoadError] = useState("");
-  const [selection, setSelection] = useState({});
-  const firstField = useRef(null);
+  const [editor, setEditor] = useState(null);
   const addButton = useRef(null);
   const dirty = data !== saved;
   const entries = data?.[section.key] ?? [];
-  const selectedIndex = Math.min(
-    selection[section.key] ?? 0,
-    entries.length - 1,
-  );
-  const selectedEntry = entries[selectedIndex];
 
   useEffect(() => {
     const controller = new AbortController();
@@ -353,46 +484,42 @@ export default function ContentEditor() {
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
 
-  function editList(change) {
+  function editList(key, change) {
     setData((current) => ({
       ...current,
-      [section.key]: change(current[section.key]),
+      [key]: change(current[key]),
     }));
   }
 
-  function update(index, key, value) {
-    editList((items) =>
-      items.map((item, itemIndex) =>
-        itemIndex === index ? { ...item, [key]: value } : item,
-      ),
-    );
+  function openEditor(target, index = null) {
+    if (index !== null) {
+      setEditor({ section: target, index, initial: data[target.key][index] });
+      return;
+    }
+    const initial = Object.fromEntries(target.fields.map(([key]) => [key, ""]));
+    if (target.image) initial.image = "";
+    if (target.key === "plans") initial.highlight = false;
+    setEditor({ section: target, index, initial });
   }
 
-  function editEntry(index, key = section.key) {
-    setSelection((current) => ({ ...current, [key]: index }));
-    requestAnimationFrame(() => firstField.current?.focus());
-  }
-
-  function addEntry() {
-    const entry = Object.fromEntries(section.fields.map(([key]) => [key, ""]));
-    if (section.image) entry.image = "";
-    if (section.key === "plans") entry.highlight = false;
-    editList((items) => [...items, entry]);
-    editEntry(entries.length);
+  function applyEntry(entry, featured) {
+    const { section: target, index } = editor;
+    editList(target.key, (items) => {
+      if (featured)
+        return [entry, ...items.filter((_, itemIndex) => itemIndex !== index)];
+      if (index === null) return [...items, entry];
+      return items.map((item, itemIndex) =>
+        itemIndex === index ? entry : item,
+      );
+    });
   }
 
   function removeEntry() {
-    editList((items) => items.filter((_, index) => index !== selectedIndex));
-    if (entries.length === 1) addButton.current?.focus();
-    else editEntry(Math.min(selectedIndex, entries.length - 2));
-  }
-
-  function featureEntry() {
-    editList((items) => [
-      items[selectedIndex],
-      ...items.filter((_, index) => index !== selectedIndex),
-    ]);
-    editEntry(0);
+    const { section: target, index } = editor;
+    editList(target.key, (items) =>
+      items.filter((_, itemIndex) => itemIndex !== index),
+    );
+    requestAnimationFrame(() => addButton.current?.focus());
   }
 
   async function save() {
@@ -401,9 +528,9 @@ export default function ContentEditor() {
     );
     if (empty) {
       window.location.hash = empty.id;
-      editEntry(
+      openEditor(
+        empty,
         data[empty.key].findIndex((entry) => !entry[empty.name]?.trim()),
-        empty.key,
       );
       notice(
         "Add a name before saving",
@@ -426,21 +553,6 @@ export default function ContentEditor() {
       );
     } catch (error) {
       notice("Could Not Save Changes", error.message, "danger");
-    } finally {
-      setBusy("");
-    }
-  }
-
-  async function upload(index, file) {
-    const body = new FormData();
-    body.append("file", file);
-    setBusy("upload");
-    try {
-      const { url } = await request("/api/upload", { method: "POST", body });
-      update(index, "image", url);
-      notice("Image uploaded", "Save changes to publish the image.");
-    } catch (error) {
-      notice("Could Not Upload Image", error.message, "danger");
     } finally {
       setBusy("");
     }
@@ -471,105 +583,61 @@ export default function ContentEditor() {
       >
         Skip to content
       </a>
-      <header className="mx-auto flex h-20 max-w-[100rem] min-w-0 items-center gap-2 px-3 sm:gap-4 lg:px-6">
-        <div className="lg:hidden">
-          <Drawer
-            id={navDrawer}
-            title="Landing Page Sections"
-            side="left"
-            trigger={
-              <button
-                type="button"
-                className={roundControl}
-                aria-label="Open menu"
-                aria-haspopup="dialog"
-                aria-controls={navDrawer}
-              >
-                <Menu size={20} aria-hidden="true" />
-              </button>
-            }
-          >
-            <SectionNavigation
-              active={section.id}
-              close={() => document.getElementById(navDrawer)?.close()}
+
+      <div className="mx-auto grid max-w-[100rem] grid-cols-1 gap-5 px-4 py-6 lg:grid-cols-[48px_minmax(0,1fr)] lg:gap-6 lg:px-6">
+        <aside className="hidden lg:block" aria-label="Kitchen sidebar">
+          <div className="sticky top-6 grid gap-5">
+            <img
+              src="/img/mark-baseec.svg"
+              width="42"
+              height="42"
+              alt="Baseec Kitchen"
+              className="mx-auto"
             />
-          </Drawer>
-        </div>
-        <div className="flex min-w-0 shrink-0 items-center gap-2 font-bold tracking-tight">
-          <img
-            src="/img/mark-baseec.svg"
-            width="42"
-            height="42"
-            alt=""
-            className="size-9 sm:size-11"
-          />
-          <p>
-            <span className="hidden sm:inline">Baseec </span>Kitchen
-          </p>
-        </div>
-
-        <dl className="mx-auto hidden min-w-0 max-w-2xl flex-1 items-center justify-between gap-5 rounded-full bg-(--kitchen-night) px-6 py-2 text-(--kitchen-on-night) lg:flex">
-          {sections.map(({ title, key }) => (
-            <div key={key} className="flex min-w-0 items-center gap-2.5">
-              <dt className="text-sm font-medium">{title}</dt>
-              <dd className="grid min-h-8 min-w-8 place-items-center rounded-full bg-(--kitchen-lime) px-2 text-sm font-semibold text-(--kitchen-lime-ink) tabular-nums">
-                {data ? formatCount.format(data[key].length) : "—"}
-              </dd>
-            </div>
-          ))}
-        </dl>
-
-        <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
-          <a
-            href="/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={roundControl}
-            aria-label="View Landing Page (opens in a new tab)"
-            title="View Landing Page"
-          >
-            <ExternalLink size={18} aria-hidden="true" />
-          </a>
-          <button
-            type="button"
-            className={`${roundControl} disabled:opacity-50`}
-            aria-label="Sign Out"
-            title="Sign Out"
-            onClick={signOut}
-            disabled={Boolean(busy)}
-          >
-            <LogOut size={18} aria-hidden="true" />
-          </button>
-        </div>
-      </header>
-
-      <div className="mx-auto grid max-w-[100rem] grid-cols-1 gap-5 px-4 pb-10 lg:grid-cols-[48px_minmax(0,1fr)] lg:gap-6 lg:px-6">
-        <div className="hidden lg:block">
-          <SectionNavigation active={section.id} rail />
-        </div>
+            <SectionNavigation
+              section={section}
+              rail
+              onSignOut={signOut}
+              busy={Boolean(busy)}
+            />
+          </div>
+        </aside>
 
         <main id="kitchen-main" tabIndex={-1} className="min-w-0 scroll-mt-4">
-          <div className="mb-7 flex min-w-0 flex-wrap items-end justify-between gap-x-8 gap-y-4 pt-2">
-            <div className="flex min-w-0 flex-wrap items-end gap-x-4 gap-y-3">
+          <div className="mb-7 flex min-w-0 flex-wrap items-end justify-between gap-x-8 gap-y-4">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-3">
+              <div className="lg:hidden">
+                <Drawer
+                  id={navDrawer}
+                  title="Baseec Kitchen"
+                  side="left"
+                  trigger={
+                    <button
+                      type="button"
+                      className={roundControl}
+                      aria-label="Open menu"
+                      aria-haspopup="dialog"
+                      aria-controls={navDrawer}
+                    >
+                      <Menu size={20} aria-hidden="true" />
+                    </button>
+                  }
+                >
+                  <SectionNavigation
+                    section={section}
+                    close={() => document.getElementById(navDrawer)?.close()}
+                    onSignOut={signOut}
+                    busy={Boolean(busy)}
+                  />
+                </Drawer>
+              </div>
               <h1 className="min-w-0 text-balance text-[clamp(1.625rem,5.4vw,3.5rem)] leading-none font-extrabold tracking-[0.1em] uppercase">
                 {section.title}
               </h1>
-              <Button
-                ref={addButton}
-                className="rounded-full!"
-                onClick={addEntry}
-                disabled={!data || Boolean(busy)}
-              >
-                <Plus size={16} aria-hidden="true" /> Add {section.item}
-              </Button>
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <span role="status" className="text-sm text-muted">
-                {busy === "upload"
-                  ? "Uploading image…"
-                  : dirty
-                    ? "Unpublished changes"
-                    : ""}
+              <span role="status" className="text-sm text-muted empty:hidden">
+                {dirty ? "Unpublished changes" : ""}
               </span>
               <Button
                 className="rounded-full!"
@@ -577,8 +645,17 @@ export default function ContentEditor() {
                 onClick={save}
                 disabled={!data || !dirty || Boolean(busy)}
               >
-                <Save size={16} aria-hidden="true" />{" "}
+                <Save size={16} aria-hidden="true" />
                 {busy === "save" ? "Saving…" : "Save Changes"}
+              </Button>
+              <Button
+                ref={addButton}
+                className="rounded-full!"
+                aria-haspopup="dialog"
+                onClick={() => openEditor(section)}
+                disabled={!data || Boolean(busy)}
+              >
+                <Plus size={16} aria-hidden="true" /> Add {section.item}
               </Button>
             </div>
           </div>
@@ -601,72 +678,39 @@ export default function ContentEditor() {
             <p role="status" className="text-muted">
               Loading content…
             </p>
+          ) : entries.length === 0 ? (
+            <p className="rounded-[28px] border border-dashed border-line p-6 text-muted">
+              No entries yet.
+            </p>
           ) : (
-            <div className="grid min-w-0 grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(300px,350px)] xl:gap-6">
-              <div className="min-w-0">
-                {entries.length === 0 ? (
-                  <p className="rounded-[28px] border border-dashed border-line p-6 text-muted">
-                    No entries yet.
-                  </p>
-                ) : (
-                  <ul
-                    aria-label={section.title}
-                    className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4"
-                  >
-                    {entries.map((entry, index) => (
-                      <EntryCard
-                        key={index}
-                        section={section}
-                        entry={entry}
-                        index={index}
-                        selected={selectedIndex === index}
-                        onSelect={() => editEntry(index)}
-                      />
-                    ))}
-                  </ul>
-                )}
-              </div>
-
-              <aside
-                aria-label="Content editor"
-                className="grid min-w-0 grid-cols-1 gap-4"
-              >
-                {selectedEntry && (
-                  <fieldset className="min-w-0" disabled={Boolean(busy)}>
-                    <legend className="sr-only">{section.item} fields</legend>
-                    <ItemEditor
-                      key={section.key}
-                      section={section}
-                      entry={selectedEntry}
-                      index={selectedIndex}
-                      firstField={firstField}
-                      update={(key, value) => update(selectedIndex, key, value)}
-                      upload={(file) => upload(selectedIndex, file)}
-                      remove={removeEntry}
-                      feature={featureEntry}
-                    />
-                  </fieldset>
-                )}
-                <a
-                  href={section.destination.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`flex items-center justify-between gap-3 rounded-[28px] bg-(--kitchen-night) p-5 text-(--kitchen-on-night) ring-1 ring-line hover:brightness-125 ${focus}`}
-                >
-                  <div>
-                    <p className="font-semibold">{section.destination.label}</p>
-                    <p className="text-sm text-(--kitchen-night-muted)">
-                      View Section on Landing Page
-                    </p>
-                  </div>
-                  <span className="sr-only">(opens in a new tab)</span>
-                  <ArrowUpRight size={19} aria-hidden="true" />
-                </a>
-              </aside>
-            </div>
+            <ul
+              aria-label={section.title}
+              className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4"
+            >
+              {entries.map((entry, index) => (
+                <EntryCard
+                  key={index}
+                  section={section}
+                  entry={entry}
+                  index={index}
+                  onEdit={() => openEditor(section, index)}
+                  disabled={Boolean(busy)}
+                />
+              ))}
+            </ul>
           )}
         </main>
       </div>
+      {editor && (
+        <ItemEditor
+          section={editor.section}
+          initial={editor.initial}
+          index={editor.index}
+          onApply={applyEntry}
+          onRemove={removeEntry}
+          onClose={() => setEditor(null)}
+        />
+      )}
       <Toaster />
     </div>
   );
