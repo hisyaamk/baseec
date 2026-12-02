@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import {
   ArrowUpRight,
   ExternalLink,
   FolderKanban,
+  Loader2,
   LogOut,
   Menu,
   Plus,
-  Save,
   Tag,
   Trash2,
   Upload,
@@ -23,7 +24,7 @@ import { Toaster, toast } from "./_markas/Toast";
 
 const sections = [
   {
-    id: "projects",
+    id: "project",
     key: "projects",
     title: "Projects",
     icon: FolderKanban,
@@ -76,15 +77,6 @@ const navDrawer = "kitchen-navigation";
 const editorDialog = "kitchen-editor";
 const notice = (title, description, variant = "success") =>
   toast({ title, description, variant });
-
-function readTab() {
-  return window.location.hash.slice(1);
-}
-
-function subscribeTab(listener) {
-  window.addEventListener("hashchange", listener);
-  return () => window.removeEventListener("hashchange", listener);
-}
 
 async function request(url, options = {}) {
   const response = await fetch(url, options);
@@ -167,11 +159,17 @@ function ItemEditor({ section, initial, index, onApply, onRemove, onClose }) {
   const [draft, setDraft] = useState(initial);
   const [featured, setFeatured] = useState(false);
   const [nameError, setNameError] = useState("");
-  const [uploading, setUploading] = useState(false);
+  const [pending, setPending] = useState("");
   const [uploadStatus, setUploadStatus] = useState(null);
+  const [saveError, setSaveError] = useState("");
   const creating = index === null;
   const title = `${creating ? "Add" : "Edit"} ${section.item}`;
   const dirty = draft !== initial || featured;
+  const progress = {
+    upload: "Uploading image…",
+    save: "Saving…",
+    remove: "Removing…",
+  }[pending];
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -200,7 +198,7 @@ function ItemEditor({ section, initial, index, onApply, onRemove, onClose }) {
   async function upload(file) {
     const body = new FormData();
     body.append("file", file);
-    setUploading(true);
+    setPending("upload");
     setUploadStatus(null);
 
     try {
@@ -210,31 +208,41 @@ function ItemEditor({ section, initial, index, onApply, onRemove, onClose }) {
     } catch (error) {
       setUploadStatus({ text: error.message, error: true });
     } finally {
-      setUploading(false);
+      setPending("");
+    }
+  }
+
+  async function persist(action, save, closeReason = "") {
+    setSaveError("");
+    setPending(action);
+    try {
+      await save();
+      dialogRef.current.close(closeReason);
+    } catch (error) {
+      setSaveError(error.message);
+    } finally {
+      setPending("");
     }
   }
 
   function submit(event) {
     event.preventDefault();
-    if (uploading) return;
+    if (pending) return;
     const name = draft[section.name]?.trim();
     if (!name) {
       setNameError(`Enter a name for this ${section.item.toLowerCase()}.`);
       firstField.current?.focus();
       return;
     }
-    onApply({ ...draft, [section.name]: name }, featured);
-    dialogRef.current.close();
+    void persist("save", () =>
+      onApply({ ...draft, [section.name]: name }, featured),
+    );
   }
 
   function remove() {
     const name = initial[section.name]?.trim() || section.item;
-    if (
-      window.confirm(`Remove “${name}”? Save changes to publish the removal.`)
-    ) {
-      dialogRef.current.close();
-      onRemove();
-    }
+    if (window.confirm(`Remove “${name}” from the landing page?`))
+      void persist("remove", onRemove, "removed");
   }
 
   return (
@@ -243,7 +251,7 @@ function ItemEditor({ section, initial, index, onApply, onRemove, onClose }) {
       id={editorDialog}
       aria-labelledby="kitchen-editor-title"
       onCancel={(event) => {
-        if (uploading) event.preventDefault();
+        if (pending) event.preventDefault();
       }}
       onClose={onClose}
       className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto overscroll-contain rounded-[28px] bg-surface text-ink shadow-overlay backdrop:bg-black/40"
@@ -261,13 +269,13 @@ function ItemEditor({ section, initial, index, onApply, onRemove, onClose }) {
             aria-label="Close"
             className={`inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-subtle hover:bg-line disabled:opacity-50 ${focus}`}
             onClick={() => dialogRef.current.close()}
-            disabled={uploading}
+            disabled={Boolean(pending)}
           >
             <X size={18} aria-hidden="true" />
           </button>
         </div>
 
-        <fieldset className="grid min-w-0 gap-3" disabled={uploading}>
+        <fieldset className="grid min-w-0 gap-3" disabled={Boolean(pending)}>
           <legend className="sr-only">{section.item} fields</legend>
           {section.fields.map(([key, label]) =>
             key === "detail" || key === "description" ? (
@@ -335,6 +343,7 @@ function ItemEditor({ section, initial, index, onApply, onRemove, onClose }) {
             <label className="inline-flex min-h-10 w-fit items-center gap-2 text-sm font-medium">
               <input
                 type="checkbox"
+                name="highlight"
                 className={focus}
                 checked={Boolean(draft.highlight)}
                 onChange={(event) => update("highlight", event.target.checked)}
@@ -346,6 +355,7 @@ function ItemEditor({ section, initial, index, onApply, onRemove, onClose }) {
             <label className="inline-flex min-h-10 w-fit items-center gap-2 text-sm font-medium">
               <input
                 type="checkbox"
+                name="featured"
                 className={focus}
                 checked={featured}
                 onChange={(event) => setFeatured(event.target.checked)}
@@ -358,8 +368,13 @@ function ItemEditor({ section, initial, index, onApply, onRemove, onClose }) {
           role="status"
           className={`text-sm empty:hidden ${uploadStatus?.error ? "text-danger" : "text-muted"}`}
         >
-          {uploading ? "Uploading image…" : uploadStatus?.text}
+          {progress || uploadStatus?.text}
         </p>
+        {saveError && (
+          <p role="alert" className="text-sm text-danger">
+            {saveError}
+          </p>
+        )}
 
         <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-4">
           {!creating && (
@@ -367,21 +382,37 @@ function ItemEditor({ section, initial, index, onApply, onRemove, onClose }) {
               variant="ghost"
               className="mr-auto rounded-full! text-danger"
               onClick={remove}
-              disabled={uploading}
+              disabled={Boolean(pending)}
             >
-              <Trash2 size={15} aria-hidden="true" /> Remove
+              <Trash2 size={15} aria-hidden="true" />{" "}
+              {pending === "remove" ? "Removing…" : "Remove"}
             </Button>
           )}
           <Button
             variant="secondary"
             className="rounded-full!"
             onClick={() => dialogRef.current.close()}
-            disabled={uploading}
+            disabled={Boolean(pending)}
           >
             Cancel
           </Button>
-          <Button type="submit" className="rounded-full!" disabled={uploading}>
-            {creating ? title : "Apply Changes"}
+          <Button
+            type="submit"
+            className="rounded-full!"
+            disabled={Boolean(pending)}
+          >
+            {pending === "save" && (
+              <Loader2
+                size={16}
+                className="motion-safe:animate-spin"
+                aria-hidden="true"
+              />
+            )}
+            {pending === "save"
+              ? progress
+              : creating
+                ? title
+                : `Save ${section.item}`}
           </Button>
         </div>
       </form>
@@ -397,17 +428,17 @@ function SectionNavigation({ section, rail, close, onSignOut, busy }) {
     <div className="grid gap-3">
       <nav aria-label="Landing page sections" className="grid gap-2">
         {sections.map(({ id, title, icon: Icon }) => (
-          <a
+          <Link
             key={id}
-            href={`#${id}`}
+            href={`/kitchen/${id}`}
             title={rail ? title : undefined}
             aria-current={section.id === id ? "page" : undefined}
-            onClick={close}
+            onNavigate={close}
             className={`${item} ${section.id === id ? "bg-primary text-on-primary hover:bg-primary-strong" : idle}`}
           >
             <Icon size={20} aria-hidden="true" />
             <span className={rail ? "sr-only" : undefined}>{title}</span>
-          </a>
+          </Link>
         ))}
       </nav>
       <div aria-hidden="true" className="h-px bg-line" />
@@ -440,134 +471,83 @@ function SectionNavigation({ section, rail, close, onSignOut, busy }) {
   );
 }
 
-export default function ContentEditor() {
-  const tab = useSyncExternalStore(subscribeTab, readTab, () => "");
-  const section = sections.find(({ id }) => id === tab) ?? sections[0];
-  const [data, setData] = useState(null);
-  const [saved, setSaved] = useState(null);
-  const [busy, setBusy] = useState("");
+export default function ContentEditor({ sectionId }) {
+  const section = sections.find(({ id }) => id === sectionId);
+  const [entries, setEntries] = useState(null);
+  const [signingOut, setSigningOut] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [editor, setEditor] = useState(null);
   const addButton = useRef(null);
-  const dirty = data !== saved;
-  const entries = data?.[section.key] ?? [];
 
   useEffect(() => {
     const controller = new AbortController();
     request("/api/content?editor", { signal: controller.signal })
       .then((content) => {
-        const loaded = {
-          ...content,
-          ...Object.fromEntries(
-            sections.map(({ key }) => [
-              key,
-              Array.isArray(content[key]) ? content[key] : [],
-            ]),
-          ),
-        };
-        setData(loaded);
-        setSaved(loaded);
+        const items = content[section.key];
+        setEntries(Array.isArray(items) ? items : []);
       })
       .catch((error) => {
         if (!controller.signal.aborted) setLoadError(error.message);
       });
     return () => controller.abort();
-  }, []);
+  }, [section.key]);
 
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (event) => {
-      event.preventDefault();
-      event.returnValue = "";
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
-
-  function editList(key, change) {
-    setData((current) => ({
-      ...current,
-      [key]: change(current[key]),
-    }));
-  }
-
-  function openEditor(target, index = null) {
+  function openEditor(index = null) {
     if (index !== null) {
-      setEditor({ section: target, index, initial: data[target.key][index] });
+      setEditor({ index, initial: entries[index] });
       return;
     }
-    const initial = Object.fromEntries(target.fields.map(([key]) => [key, ""]));
-    if (target.image) initial.image = "";
-    if (target.key === "plans") initial.highlight = false;
-    setEditor({ section: target, index, initial });
+    const initial = Object.fromEntries(
+      section.fields.map(([key]) => [key, ""]),
+    );
+    if (section.image) initial.image = "";
+    if (section.key === "plans") initial.highlight = false;
+    setEditor({ index, initial });
+  }
+
+  async function saveEntries(items, message) {
+    await request("/api/content", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ section: section.key, previous: entries, items }),
+    });
+    setEntries(items);
+    notice(message, "The landing page now uses the saved content.");
   }
 
   function applyEntry(entry, featured) {
-    const { section: target, index } = editor;
-    editList(target.key, (items) => {
-      if (featured)
-        return [entry, ...items.filter((_, itemIndex) => itemIndex !== index)];
-      if (index === null) return [...items, entry];
-      return items.map((item, itemIndex) =>
+    const { index } = editor;
+    let items;
+    if (featured) {
+      items = [entry, ...entries.filter((_, itemIndex) => itemIndex !== index)];
+    } else if (index === null) {
+      items = [...entries, entry];
+    } else {
+      items = entries.map((item, itemIndex) =>
         itemIndex === index ? entry : item,
       );
-    });
+    }
+    return saveEntries(
+      items,
+      index === null ? `${section.item} added` : `${section.item} saved`,
+    );
   }
 
   function removeEntry() {
-    const { section: target, index } = editor;
-    editList(target.key, (items) =>
-      items.filter((_, itemIndex) => itemIndex !== index),
+    return saveEntries(
+      entries.filter((_, index) => index !== editor.index),
+      `${section.item} removed`,
     );
-    requestAnimationFrame(() => addButton.current?.focus());
-  }
-
-  async function save() {
-    const empty = sections.find(({ key, name }) =>
-      data[key].some((entry) => !entry[name]?.trim()),
-    );
-    if (empty) {
-      window.location.hash = empty.id;
-      openEditor(
-        empty,
-        data[empty.key].findIndex((entry) => !entry[empty.name]?.trim()),
-      );
-      notice(
-        "Add a name before saving",
-        `Every ${empty.item.toLowerCase()} needs a name.`,
-        "danger",
-      );
-      return;
-    }
-    setBusy("save");
-    try {
-      await request("/api/content", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      setSaved(data);
-      notice(
-        "Changes published",
-        "The landing page now uses the saved content.",
-      );
-    } catch (error) {
-      notice("Could Not Save Changes", error.message, "danger");
-    } finally {
-      setBusy("");
-    }
   }
 
   async function signOut() {
-    if (dirty && !window.confirm("Sign out and discard unsaved changes?"))
-      return;
-    setBusy("signout");
+    setSigningOut(true);
     try {
       await request("/api/auth", { method: "DELETE" });
       window.location.replace("/kitchen/login");
     } catch (error) {
       notice("Could Not Sign Out", error.message, "danger");
-      setBusy("");
+      setSigningOut(false);
     }
   }
 
@@ -598,7 +578,7 @@ export default function ContentEditor() {
               section={section}
               rail
               onSignOut={signOut}
-              busy={Boolean(busy)}
+              busy={signingOut}
             />
           </div>
         </aside>
@@ -627,7 +607,7 @@ export default function ContentEditor() {
                     section={section}
                     close={() => document.getElementById(navDrawer)?.close()}
                     onSignOut={signOut}
-                    busy={Boolean(busy)}
+                    busy={signingOut}
                   />
                 </Drawer>
               </div>
@@ -635,29 +615,15 @@ export default function ContentEditor() {
                 {section.title}
               </h1>
             </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <span role="status" className="text-sm text-muted empty:hidden">
-                {dirty ? "Unpublished changes" : ""}
-              </span>
-              <Button
-                className="rounded-full!"
-                variant="secondary"
-                onClick={save}
-                disabled={!data || !dirty || Boolean(busy)}
-              >
-                <Save size={16} aria-hidden="true" />
-                {busy === "save" ? "Saving…" : "Save Changes"}
-              </Button>
-              <Button
-                ref={addButton}
-                className="rounded-full!"
-                aria-haspopup="dialog"
-                onClick={() => openEditor(section)}
-                disabled={!data || Boolean(busy)}
-              >
-                <Plus size={16} aria-hidden="true" /> Add {section.item}
-              </Button>
-            </div>
+            <Button
+              ref={addButton}
+              className="rounded-full!"
+              aria-haspopup="dialog"
+              onClick={() => openEditor()}
+              disabled={!entries || signingOut}
+            >
+              <Plus size={16} aria-hidden="true" /> Add {section.item}
+            </Button>
           </div>
 
           {loadError ? (
@@ -674,7 +640,7 @@ export default function ContentEditor() {
                 Reload Content
               </Button>
             </div>
-          ) : !data ? (
+          ) : !entries ? (
             <p role="status" className="text-muted">
               Loading content…
             </p>
@@ -693,8 +659,8 @@ export default function ContentEditor() {
                   section={section}
                   entry={entry}
                   index={index}
-                  onEdit={() => openEditor(section, index)}
-                  disabled={Boolean(busy)}
+                  onEdit={() => openEditor(index)}
+                  disabled={signingOut}
                 />
               ))}
             </ul>
@@ -703,12 +669,17 @@ export default function ContentEditor() {
       </div>
       {editor && (
         <ItemEditor
-          section={editor.section}
+          section={section}
           initial={editor.initial}
           index={editor.index}
           onApply={applyEntry}
           onRemove={removeEntry}
-          onClose={() => setEditor(null)}
+          onClose={(event) => {
+            const removed = event.currentTarget.returnValue === "removed";
+            setEditor(null);
+            if (removed)
+              requestAnimationFrame(() => addButton.current?.focus());
+          }}
         />
       )}
       <Toaster />

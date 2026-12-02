@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
-import { getContent, setContent } from "../../../lib/content";
+import {
+  getContent,
+  setContent,
+  updateContentSection,
+} from "../../../lib/content";
 import { hasAdminSession } from "../../../lib/admin-auth";
 
 const unauthorized = () =>
@@ -20,6 +24,16 @@ function isValidList(items, name, fields) {
     )
   );
 }
+
+const sectionValidators = {
+  projects: (items) => isValidList(items, "title", ["type", "detail", "image"]),
+  team: (items) => isValidList(items, "name", ["role", "image"]),
+  plans: (items) =>
+    isValidList(items, "title", ["range", "description"]) &&
+    items.every(
+      ({ highlight }) => highlight == null || typeof highlight === "boolean",
+    ),
+};
 
 export async function GET(request) {
   const editor = request.nextUrl.searchParams.has("editor");
@@ -46,11 +60,8 @@ export async function POST(request) {
   const body = await request.json().catch(() => null);
   if (
     !isRecord(body) ||
-    !isValidList(body.projects, "title", ["type", "detail", "image"]) ||
-    !isValidList(body.team, "name", ["role", "image"]) ||
-    !isValidList(body.plans, "title", ["range", "description"]) ||
-    !body.plans.every(
-      ({ highlight }) => highlight == null || typeof highlight === "boolean",
+    !Object.entries(sectionValidators).every(([section, validate]) =>
+      validate(body[section]),
     )
   ) {
     return NextResponse.json(
@@ -61,6 +72,43 @@ export async function POST(request) {
 
   try {
     await setContent(body);
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("Could not save content:", error.message);
+    return NextResponse.json(
+      { error: "The content store is unavailable. Try saving again." },
+      { status: 503 },
+    );
+  }
+}
+
+export async function PATCH(request) {
+  if (!(await hasAdminSession(request))) return unauthorized();
+
+  const { section, previous, items } =
+    (await request.json().catch(() => null)) ?? {};
+  if (
+    typeof section !== "string" ||
+    !Object.hasOwn(sectionValidators, section) ||
+    !Array.isArray(previous) ||
+    !sectionValidators[section](items)
+  ) {
+    return NextResponse.json(
+      { error: "Check the fields on this page and try again." },
+      { status: 400 },
+    );
+  }
+
+  try {
+    if (!(await updateContentSection(section, previous, items))) {
+      return NextResponse.json(
+        {
+          error:
+            "This page changed in another session. Reload it and review the latest content before saving.",
+        },
+        { status: 409 },
+      );
+    }
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Could not save content:", error.message);
