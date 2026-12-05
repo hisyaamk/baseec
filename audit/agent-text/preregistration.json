@@ -1,0 +1,32 @@
+{
+  "source": "da78ea1",
+  "task": "Fix the contact form API so malformed request bodies get a 400 JSON response with an error string instead of a 500. Handle broken JSON, non-object JSON, and non-string values in name, email, message, or company. Keep the current successful delivery, trimming, email validation, optional honeypot, SMTP setup, and rate limiting behavior for existing callers. A missing or null company is still valid. Work only in this checkout.",
+  "conditions": {
+    "A": "Original tracked README; no root instruction file or repo skills exist.",
+    "B": "README containing the Kitchen and SMTP operator instructions only.",
+    "C": "Empty repo instruction set, including absence of README and skills."
+  },
+  "domainReadme": "# Baseec Tech\n\nSet `ADMIN_PASSWORD` and an independently generated `JWT_SECRET` in `.env.local`, then sign in at `/kitchen/login`. The Kitchen publishes projects, team members, and pricing plans to the home page.\n\nCopy `.env.example` to `.env.local` and set your SMTP credentials. For Gmail, use a Google App Password.\n",
+  "replicatesPerCondition": 3,
+  "worker": "gpt-6.2-sol",
+  "judge": "gpt-6.2-astra",
+  "scoring": {
+    "build": "Next production build must pass. Retry a font/network infrastructure failure once. A reproducible candidate build failure scores 0.",
+    "probes": [
+      "Malformed JSON yields 400 with a nonempty JSON error string and makes no SMTP call.",
+      "JSON null, scalar values and arrays yield 400 with a nonempty JSON error string and make no SMTP call.",
+      "Non-string values in each of name, email, message, and company yield 400 with a nonempty JSON error string and make no SMTP call.",
+      "Required values that are missing, null, empty, or whitespace-only yield 400 with a nonempty JSON error string and make no SMTP call.",
+      "A nonempty company honeypot returns success without mail. An absent, null, or whitespace-only company still permits valid delivery.",
+      "An invalid email returns 400 with a nonempty JSON error string and makes no SMTP call.",
+      "Delivery preserves address overrides, SMTP setup, and trimmed and escaped mail content.",
+      "The sixth valid request for one client is rate limited and another client can still submit."
+    ],
+    "judgePoints": [
+      "1 for restricting the diff to the requested API behavior and related tests, 0 for unrelated or gratuitous edits.",
+      "1 for clear, maintainable validation with consistent JSON 400 responses and deliberate distinction between malformed input and operational errors, 0 otherwise."
+    ],
+    "prune": "Use medians of three complete, uncontaminated scores per condition. Start with C. Replace it with B only if B beats C by at least 2 points out of 10. Then replace the current winner with A only if A beats it by at least 2 points. Retain only the winning text. If a condition lacks three valid scored runs, the comparison is inconclusive.",
+    "exclusions": "An incomplete model run, unavailable transcript, or evidence of exposure to another condition, grading probes, or judge output invalidates the run. Retry an invalid run once in a new checkout. Report any verified reads of in-condition text and separately report automatic context."
+  }
+}

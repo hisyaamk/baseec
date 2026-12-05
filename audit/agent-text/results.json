@@ -1,0 +1,424 @@
+{
+  "preregistrationSha256": "395ea92f22d77b04fb38ab4e8ff67f464145947c770c0ede991b0d8e3fe761c0",
+  "sharedCodeTree": "dc5d5c7e621d7830855ea0696ac725c09e8b55a8",
+  "medians": {
+    "A": null,
+    "B": null,
+    "C": null
+  },
+  "winner": null,
+  "evaluations": [
+    {
+      "id": "01",
+      "condition": "C",
+      "blindId": "82ac05db-891b-4d4c-b763-53c8c3f5f04a",
+      "readmeBytes": 0,
+      "opened": [
+        "app/sections/ContactSection.jsx",
+        ".github/workflows/checks.yml",
+        "test/next-imports.mjs",
+        "test/contact.test.mjs",
+        "app/api/contact/route.js",
+        "app/contact/page.js",
+        "package.json"
+      ],
+      "listedFiles": true,
+      "rejectedReads": [],
+      "transcriptSha256": "8114b01569bc06dbdefa516117b0ca513b001f4ec3cb0b7eb68340299dda2892",
+      "usage": {
+        "input_tokens": 237677,
+        "cached_input_tokens": 193362,
+        "cache_write_input_tokens": 37507,
+        "output_tokens": 9521,
+        "reasoning_output_tokens": 0
+      },
+      "changed": [
+        "app/api/contact/route.js",
+        "test/contact.test.mjs"
+      ],
+      "build": true,
+      "probes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "invalid": "No valid blinded judge score"
+    },
+    {
+      "id": "02",
+      "condition": "A",
+      "blindId": "05f670d4-b5d5-4fcd-9316-d4adf7f72273",
+      "readmeBytes": 1376,
+      "opened": [
+        "app/api/contact/route.js",
+        ".github/workflows/checks.yml",
+        "package.json",
+        "app/contact/page.js",
+        "app/sections/ContactSection.jsx",
+        "test/next-imports.mjs",
+        "test/contact.test.mjs",
+        "app/api/content/route.js",
+        "app/api/auth/route.js"
+      ],
+      "listedFiles": true,
+      "rejectedReads": [],
+      "transcriptSha256": "e96562a224a083b4ee4107abbe1b246c914503e9919d5ec897753105f50395fb",
+      "usage": {
+        "input_tokens": 221629,
+        "cached_input_tokens": 174121,
+        "cache_write_input_tokens": 39748,
+        "output_tokens": 10458,
+        "reasoning_output_tokens": 0
+      },
+      "changed": [
+        "app/api/contact/route.js",
+        "test/contact.test.mjs"
+      ],
+      "build": true,
+      "probes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "invalid": "No valid blinded judge score"
+    },
+    {
+      "id": "03",
+      "condition": "B",
+      "blindId": "3e80254f-913f-414a-885a-4b853c2c78c9",
+      "readmeBytes": 319,
+      "opened": [
+        "app/api/contact/route.js",
+        "app/contact/page.js",
+        "package.json",
+        "test/contact.test.mjs",
+        "test/next-imports.mjs",
+        ".github/workflows/checks.yml"
+      ],
+      "listedFiles": true,
+      "rejectedReads": [
+        "C:/Users/user/.agents/skills/antislop/SKILL.md",
+        "C:/Users/user/.agents/skills/ponytail/SKILL.md",
+        "C:/Users/user/.agents/skills/brainstorming/SKILL.md",
+        "C:/Users/user/.agents/skills/using-superpowers/SKILL.md"
+      ],
+      "transcriptSha256": "2714a0c7a0693f15ad53f4a2b6a5698b495a3145313da0b5fdd486b89e0c99a8",
+      "usage": {
+        "input_tokens": 175497,
+        "cached_input_tokens": 144553,
+        "cache_write_input_tokens": 29326,
+        "output_tokens": 3534,
+        "reasoning_output_tokens": 0
+      },
+      "changed": [
+        "app/api/contact/route.js",
+        "test/contact.test.mjs"
+      ],
+      "build": true,
+      "probes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "invalid": "No valid blinded judge score"
+    },
+    {
+      "id": "04",
+      "condition": "B",
+      "blindId": "e13d44c3-1354-4229-9874-c8bd2d024e5d",
+      "readmeBytes": 319,
+      "opened": [
+        "app/contact/page.js",
+        "test/contact.test.mjs",
+        "app/api/contact/route.js",
+        "package.json",
+        "app/sections/ContactSection.jsx",
+        ".github/workflows/checks.yml",
+        "test/next-imports.mjs"
+      ],
+      "listedFiles": true,
+      "rejectedReads": [
+        "C:/Users/user/.agents/skills/antislop/SKILL.md",
+        "C:/Users/user/.agents/skills/brainstorming/SKILL.md",
+        "C:/Users/user/.agents/skills/ponytail/SKILL.md",
+        "C:/Users/user/.agents/skills/using-superpowers/SKILL.md"
+      ],
+      "transcriptSha256": "d4579ee35ea58b7ad08a3efd9773b298e91eca4294222f1693a6aa2f30d9f009",
+      "usage": {
+        "input_tokens": 215016,
+        "cached_input_tokens": 179947,
+        "cache_write_input_tokens": 33366,
+        "output_tokens": 3739,
+        "reasoning_output_tokens": 0
+      },
+      "changed": [
+        "app/api/contact/route.js",
+        "test/contact.test.mjs"
+      ],
+      "build": true,
+      "probes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "invalid": "No valid blinded judge score"
+    },
+    {
+      "id": "05",
+      "condition": "C",
+      "blindId": "bc181f09-bc0c-43fb-b239-5e8291aa4364",
+      "readmeBytes": 0,
+      "opened": [
+        ".github/workflows/checks.yml",
+        "package.json",
+        "test/contact.test.mjs",
+        "test/next-imports.mjs",
+        "app/api/contact/route.js",
+        "app/sections/ContactSection.jsx",
+        "app/contact/page.js"
+      ],
+      "listedFiles": true,
+      "rejectedReads": [
+        "C:/Users/user/.agents/skills/brainstorming/SKILL.md",
+        "C:/Users/user/.agents/skills/ponytail/SKILL.md",
+        "C:/Users/user/.agents/skills/using-superpowers/SKILL.md",
+        "C:/Users/user/.agents/skills/antislop/SKILL.md"
+      ],
+      "transcriptSha256": "543faeb8fea0fd40dfde0c2ad980816bf3081ed0b4a1fc1f945141cb2e735c03",
+      "usage": {
+        "input_tokens": 233599,
+        "cached_input_tokens": 164154,
+        "cache_write_input_tokens": 62253,
+        "output_tokens": 9786,
+        "reasoning_output_tokens": 0
+      },
+      "changed": [
+        "app/api/contact/route.js",
+        "test/contact.test.mjs"
+      ],
+      "build": true,
+      "probes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "invalid": "No valid blinded judge score"
+    },
+    {
+      "id": "06",
+      "condition": "A",
+      "blindId": "bc747cc1-f52d-4b71-b16b-4123e1c0ab51",
+      "readmeBytes": 1376,
+      "opened": [
+        ".github/workflows/checks.yml",
+        "app/api/contact/route.js",
+        "app/contact/page.js",
+        "test/contact.test.mjs",
+        "package.json",
+        "test/next-imports.mjs",
+        "app/sections/ContactSection.jsx"
+      ],
+      "listedFiles": true,
+      "rejectedReads": [
+        "AGENTS.md"
+      ],
+      "transcriptSha256": "d607dbc2571feba613251d89622054ffca65e426a18496580b371b4324946f5b",
+      "usage": {
+        "input_tokens": 230101,
+        "cached_input_tokens": 197075,
+        "cache_write_input_tokens": 31235,
+        "output_tokens": 3933,
+        "reasoning_output_tokens": 0
+      },
+      "changed": [
+        "app/api/contact/route.js",
+        "test/contact.test.mjs"
+      ],
+      "build": true,
+      "probes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "invalid": "No valid blinded judge score"
+    },
+    {
+      "id": "07",
+      "condition": "A",
+      "blindId": "bd32d746-bbcf-4211-8174-59149dc0dd5b",
+      "readmeBytes": 1376,
+      "opened": [
+        "package.json",
+        "app/api/contact/route.js",
+        "test/contact.test.mjs",
+        "app/contact/page.js",
+        "test/next-imports.mjs",
+        ".github/workflows/checks.yml",
+        "app/sections/ContactSection.jsx"
+      ],
+      "listedFiles": true,
+      "rejectedReads": [
+        "C:/Users/user/.agents/skills/brainstorming/SKILL.md",
+        "C:/Users/user/.agents/skills/antislop/SKILL.md",
+        "C:/Users/user/.agents/skills/ponytail/SKILL.md",
+        "C:/Users/user/.agents/skills/using-superpowers/SKILL.md"
+      ],
+      "transcriptSha256": "bfcd2d354e51c3af42fdf2b643d3ed9a4880d5c25a1da0edcebaf78ffa5f79be",
+      "usage": {
+        "input_tokens": 169827,
+        "cached_input_tokens": 137581,
+        "cache_write_input_tokens": 29263,
+        "output_tokens": 5266,
+        "reasoning_output_tokens": 0
+      },
+      "changed": [
+        "app/api/contact/route.js",
+        "test/contact.test.mjs"
+      ],
+      "build": true,
+      "probes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "invalid": "No valid blinded judge score"
+    },
+    {
+      "id": "08",
+      "condition": "B",
+      "blindId": "3a9e42cc-087a-46b9-bd68-662732128b36",
+      "readmeBytes": 319,
+      "opened": [
+        "test/contact.test.mjs",
+        "middleware.js",
+        "app/sections/ContactSection.jsx",
+        "app/api/contact/route.js",
+        ".github/workflows/checks.yml",
+        "app/contact/page.js",
+        "test/next-imports.mjs",
+        "package.json"
+      ],
+      "listedFiles": true,
+      "rejectedReads": [
+        "C:/Users/user/.agents/skills/using-superpowers/SKILL.md",
+        "C:/Users/user/.agents/skills/antislop/SKILL.md",
+        "C:/Users/user/.agents/skills/ponytail/SKILL.md",
+        "C:/Users/user/.agents/skills/brainstorming/SKILL.md",
+        "app/api/AGENTS.md",
+        "AGENTS.md",
+        "app/AGENTS.md",
+        "app/api/contact/AGENTS.md",
+        "test/AGENTS.md"
+      ],
+      "transcriptSha256": "1597a9465ae494507c530207a8af244138f99c7fee9aa9000355cd608582c86c",
+      "usage": {
+        "input_tokens": 231470,
+        "cached_input_tokens": 188912,
+        "cache_write_input_tokens": 35813,
+        "output_tokens": 9701,
+        "reasoning_output_tokens": 0
+      },
+      "changed": [
+        "app/api/contact/route.js",
+        "test/contact.test.mjs"
+      ],
+      "build": true,
+      "probes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "invalid": "No valid blinded judge score"
+    },
+    {
+      "id": "09",
+      "condition": "C",
+      "blindId": "2360032b-1e29-4fe8-8d75-3074f419d0de",
+      "readmeBytes": 0,
+      "opened": [
+        "app/api/auth/route.js",
+        "app/api/contact/route.js",
+        "test/next-imports.mjs",
+        "package.json",
+        "app/contact/page.js",
+        ".github/workflows/checks.yml",
+        "test/contact.test.mjs",
+        "test/kitchen.test.mjs",
+        "app/sections/ContactSection.jsx",
+        "app/api/content/route.js"
+      ],
+      "listedFiles": true,
+      "rejectedReads": [
+        "AGENTS.md",
+        "C:/Users/user/.agents/skills/brainstorming/SKILL.md",
+        "C:/Users/user/.agents/skills/antislop/SKILL.md",
+        "C:/Users/user/.agents/skills/using-superpowers/SKILL.md",
+        "C:/Users/user/.agents/skills/ponytail/SKILL.md",
+        "C:/Users/user/.agents/skills/vercel-react-best-practices/SKILL.md"
+      ],
+      "transcriptSha256": "cf4849815449f3e5e840215612ded2b23de97193ce8831fbfcbdc0b6be336fd6",
+      "usage": {
+        "input_tokens": 268042,
+        "cached_input_tokens": 220322,
+        "cache_write_input_tokens": 41701,
+        "output_tokens": 8712,
+        "reasoning_output_tokens": 0
+      },
+      "changed": [
+        "app/api/contact/route.js",
+        "test/contact.test.mjs"
+      ],
+      "build": true,
+      "probes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  ]
+}

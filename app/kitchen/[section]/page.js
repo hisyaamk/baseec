@@ -5,15 +5,13 @@ const titles = {
   project: "Projects",
   teams: "Teams",
   "pricing-plans": "Pricing Plans",
+  challenges: "Challenges",
+  services: "Services",
+  metrics: "Metrics",
+  faqs: "FAQs",
 };
 
 export const dynamicParams = false;
-export const viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#eceef0" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0d0b" },
-  ],
-};
 
 export function generateStaticParams() {
   return Object.keys(titles).map((section) => ({ section }));

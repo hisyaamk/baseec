@@ -27,13 +27,28 @@ function isValidList(items, name, fields) {
 
 const sectionValidators = {
   projects: (items) => isValidList(items, "title", ["type", "detail", "image"]),
-  team: (items) => isValidList(items, "name", ["role", "image"]),
+  team: (items) => isValidList(items, "name", ["role", "image", "bio", "whatsapp"]),
   plans: (items) =>
-    isValidList(items, "title", ["range", "description"]) &&
+    isValidList(items, "title", [
+      "range",
+      "description",
+      "timeline",
+      "deliverables",
+      "directAccess",
+      "dataSystems",
+      "cmsIncluded",
+      "support",
+    ]) &&
     items.every(
       ({ highlight }) => highlight == null || typeof highlight === "boolean",
     ),
+  challenges: (items) => isValidList(items, "title", ["description", "image"]),
+  services: (items) => isValidList(items, "title", ["subtitle", "description", "image"]),
+  metrics: (items) => isValidList(items, "title", ["prefix", "value", "suffix"]),
+  faqs: (items) => isValidList(items, "question", ["answer"]),
 };
+
+const requiredOnPost = ["projects", "team", "plans"];
 
 export async function GET(request) {
   const editor = request.nextUrl.searchParams.has("editor");
@@ -61,7 +76,9 @@ export async function POST(request) {
   if (
     !isRecord(body) ||
     !Object.entries(sectionValidators).every(([section, validate]) =>
-      validate(body[section]),
+      requiredOnPost.includes(section) || body[section] !== undefined
+        ? validate(body[section])
+        : true,
     )
   ) {
     return NextResponse.json(

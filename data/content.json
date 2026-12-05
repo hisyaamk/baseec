@@ -11,23 +11,35 @@
       "type": "Internal Operations",
       "detail": "Supply, inventory, and operational flow tracking in one dashboard.",
       "image": "/img/Project-2.png"
+    },
+    {
+      "title": "Baseec Studio Showcase",
+      "type": "Interface & Product Design",
+      "detail": "Design systems, interactive prototypes, and motion direction crafted for clarity.",
+      "image": "/img/Project-3.png"
     }
   ],
   "team": [
     {
       "name": "Ahmad Rifa'i",
       "role": "Mobile Developer and Animator",
-      "image": "/img/1.png"
+      "image": "/img/1.png",
+      "bio": "Builds cross-platform mobile experiences and purposeful product motion that feel responsive and clear.",
+      "whatsapp": "6287777555336"
     },
     {
       "name": "Khusnul Hisyam",
       "role": "Web Developer and Designer",
-      "image": "/img/2.png"
+      "image": "/img/2.png",
+      "bio": "Designs crisp web interfaces, brand systems, and accessible frontends from concept to production.",
+      "whatsapp": "628558711886"
     },
     {
       "name": "Sultan Atha Naufal",
       "role": "Web Developer and Data Engineer",
-      "image": "/img/3.png"
+      "image": "/img/3.png",
+      "bio": "Architects full-stack web applications, spatial maps, and data pipelines that turn records into decisions.",
+      "whatsapp": "6283815743382"
     }
   ],
   "plans": [
@@ -35,19 +47,139 @@
       "title": "Build Sprint",
       "description": "For teams needing fast MVP execution with clear scope.",
       "range": "IDR 1.000k – 10.000k",
-      "highlight": false
+      "highlight": false,
+      "timeline": "1–2 weeks",
+      "deliverables": "MVP web or mobile app",
+      "directAccess": "✓",
+      "dataSystems": "✓",
+      "cmsIncluded": "Included",
+      "support": "14-day handoff"
     },
     {
       "title": "Design and Motion",
       "description": "For product UI, motion direction, and campaign creative assets.",
       "range": "IDR 100k – 1.000k",
-      "highlight": true
+      "highlight": true,
+      "timeline": "3–7 days",
+      "deliverables": "UI system & motion assets",
+      "directAccess": "✓",
+      "dataSystems": "Visuals & charts",
+      "cmsIncluded": "Asset & Figma kit",
+      "support": "2 revision rounds"
     },
     {
       "title": "Tech Support",
       "description": "For software setup, optimization, and hardware-related support.",
       "range": "IDR 50k – 500k",
-      "highlight": false
+      "highlight": false,
+      "timeline": "Same day – 48h",
+      "deliverables": "Setup & speed tuning",
+      "directAccess": "✓",
+      "dataSystems": "Diagnostics",
+      "cmsIncluded": "Live maintenance",
+      "support": "On-demand"
+    }
+  ],
+  "challenges": [
+    {
+      "title": "Tools stay disconnected.",
+      "description": "Teams juggle spreadsheets, chat threads, and manual reports without a shared source of truth.",
+      "image": "/assets/exploration/how-it-works/overspending-background.webp"
+    },
+    {
+      "title": "Data arrives too late.",
+      "description": "Scattered records and uncleaned exports slow down regional and operational decisions when timing matters.",
+      "image": "/assets/exploration/how-it-works/receipt-chaos-background.webp"
+    },
+    {
+      "title": "Roadmaps lose momentum.",
+      "description": "Without clear sprint milestones and ownership, product launches slip quarter after quarter.",
+      "image": "/assets/exploration/how-it-works/goal-planning-background.webp"
+    },
+    {
+      "title": "Interfaces feel clunky.",
+      "description": "Unclear navigation and inconsistent UI force teams to spend time learning the tool instead of working.",
+      "image": "/assets/exploration/how-it-works/financial-stress-background.webp"
+    },
+    {
+      "title": "Manual handoffs pile up.",
+      "description": "Repetitive data entry, legacy scripts, and brittle integrations quietly drain hours every week.",
+      "image": "/assets/exploration/how-it-works/spending-wallet-background.webp"
+    },
+    {
+      "title": "Visibility stays fragmented.",
+      "description": "Inventory, supply flow, and district-level data live in silos instead of one calm operational view.",
+      "image": "/assets/exploration/how-it-works/card-payment-background.webp"
+    }
+  ],
+  "services": [
+    {
+      "title": "Software Engineering",
+      "subtitle": "Web, mobile & internal tools",
+      "description": "Web and mobile products, internal tools, and operational dashboards built for real-world workflows.",
+      "image": "/assets/exploration/bento/money-command-center.webp"
+    },
+    {
+      "title": "Interface & Motion Design",
+      "subtitle": "UI systems & creative direction",
+      "description": "Interfaces, design systems, and purposeful motion that help people find their way quickly.",
+      "image": "/assets/exploration/bento/intelligence-container.webp"
+    },
+    {
+      "title": "Data & Web GIS",
+      "subtitle": "Maps, pipelines & decisions",
+      "description": "District-level spatial maps, data pipelines, and tools that turn raw records into clear decisions.",
+      "image": "/assets/exploration/bento/spaces-that-stay-clear.webp"
+    },
+    {
+      "title": "Tech Support & Optimization",
+      "subtitle": "Setup, speed & reliability",
+      "description": "Practical software setup, performance tuning, and hardware-related support to keep teams moving.",
+      "image": "/assets/exploration/bento/signals-you-can-act-on.webp"
+    }
+  ],
+  "metrics": [
+    {
+      "title": "Rapid MVP scoping and sprint kickoff with clear milestones.",
+      "prefix": "<",
+      "value": "2",
+      "suffix": " wk"
+    },
+    {
+      "title": "Core studio disciplines combined: software, design, and data.",
+      "prefix": "",
+      "value": "3",
+      "suffix": " pillars"
+    },
+    {
+      "title": "Direct collaboration with the builders—no agency handoff layers.",
+      "prefix": "",
+      "value": "1",
+      "suffix": " studio"
+    },
+    {
+      "title": "Unnecessary complexity or bloated retainers in our process.",
+      "prefix": "",
+      "value": "0",
+      "suffix": " bloat"
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What kind of projects does Baseec Tech build?",
+      "answer": "We build custom web and mobile applications, internal operations dashboards, Web GIS commodity and spatial platforms, product UI/motion assets, and provide practical tech support."
+    },
+    {
+      "question": "How does pricing work for a new project?",
+      "answer": "We offer three clear tracks: Build Sprint (IDR 1.000k – 10.000k) for MVP execution, Design and Motion (IDR 100k – 1.000k) for UI and creative assets, and Tech Support (IDR 50k – 500k) for setup and optimization."
+    },
+    {
+      "question": "Can we update landing page content ourselves?",
+      "answer": "Yes. Everything from Projects, Team Members, and Pricing Plans to Challenges, Services, Metrics, and FAQs can be edited live inside Baseec Kitchen (/kitchen) and saved to the content store."
+    },
+    {
+      "question": "How do we start a conversation with the studio?",
+      "answer": "Visit the Contact page to send us an email at baseecbase@gmail.com or message Ahmad Rifa'i, Khusnul Hisyam, or Sultan Atha Naufal directly on WhatsApp."
     }
   ]
 }

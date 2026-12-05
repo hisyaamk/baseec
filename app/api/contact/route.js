@@ -45,11 +45,16 @@ function escapeHtml(input) {
 
 export async function POST(request) {
   try {
-    const body = await request.json();
-    const name = body?.name?.trim() || "";
-    const email = body?.email?.trim() || "";
-    const message = body?.message?.trim() || "";
-    const honeypot = body?.company?.trim() || "";
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ error: "Invalid contact request." }, { status: 400 });
+    }
+
+    const fields = [body.name, body.email, body.message, body.company];
+    if (fields.some((value) => value != null && typeof value !== "string")) {
+      return NextResponse.json({ error: "Contact fields must be text." }, { status: 400 });
+    }
+    const [name, email, message, honeypot] = fields.map((value) => value?.trim() ?? "");
 
     if (honeypot) {
       return NextResponse.json({ success: true });

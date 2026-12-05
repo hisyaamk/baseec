@@ -1,17 +1,10 @@
-import StudioHome from "./components/studio/StudioHome";
+import MonveoLanding from "./components/monveo/MonveoLanding";
 import { getContent } from "../lib/content";
-import "./studio.css";
+import "./monveo.css";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const content = await getContent();
-
-  return (
-    <StudioHome
-      projects={content?.projects || []}
-      team={content?.team || []}
-      plans={content?.plans || []}
-    />
-  );
+  return <MonveoLanding content={content || {}} />;
 }

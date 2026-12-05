@@ -3,9 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  AlertCircle,
   ArrowUpRight,
+  BarChart3,
   ExternalLink,
   FolderKanban,
+  HelpCircle,
+  Layers,
   Loader2,
   LogOut,
   Menu,
@@ -16,6 +20,13 @@ import {
   Users,
   X,
 } from "lucide-react";
+import {
+  DEFAULT_CHALLENGES,
+  DEFAULT_FAQS,
+  DEFAULT_METRICS,
+  DEFAULT_PLANS,
+  DEFAULT_SERVICES,
+} from "../components/monveo/MonveoData";
 import { Avatar } from "./_markas/Avatar";
 import { Button } from "./_markas/Button";
 import { Drawer } from "./_markas/Drawer";
@@ -52,6 +63,8 @@ const sections = [
     fields: [
       ["name", "Name"],
       ["role", "Role"],
+      ["bio", "Short Bio"],
+      ["whatsapp", "WhatsApp Number (e.g. 628...)"],
     ],
   },
   {
@@ -67,9 +80,84 @@ const sections = [
       ["title", "Plan Title"],
       ["range", "Price Range"],
       ["description", "Description"],
+      ["timeline", "Delivery Timeline (e.g. 1–2 weeks)"],
+      ["deliverables", "Core Deliverables"],
+      ["directAccess", "Direct Builder Access (e.g. ✓)"],
+      ["dataSystems", "Data & Web GIS Support"],
+      ["cmsIncluded", "Kitchen CMS & Handoff"],
+      ["support", "Post-Delivery Support"],
+    ],
+  },
+  {
+    id: "challenges",
+    key: "challenges",
+    title: "Challenges",
+    icon: AlertCircle,
+    destination: { label: "Challenges", href: "/#challenges" },
+    summary: ["Description", "description"],
+    item: "Challenge Card",
+    name: "title",
+    image: "Background Image",
+    fields: [
+      ["title", "Card Title"],
+      ["description", "Description"],
+    ],
+  },
+  {
+    id: "services",
+    key: "services",
+    title: "Services",
+    icon: Layers,
+    destination: { label: "Services", href: "/#services" },
+    summary: ["Subtitle", "subtitle"],
+    item: "Service Pillar",
+    name: "title",
+    image: "Card Image",
+    fields: [
+      ["title", "Title"],
+      ["subtitle", "Subtitle"],
+      ["description", "Description"],
+    ],
+  },
+  {
+    id: "metrics",
+    key: "metrics",
+    title: "Metrics",
+    icon: BarChart3,
+    destination: { label: "Metrics", href: "/#metrics" },
+    summary: ["Stat", "value"],
+    item: "Metric",
+    name: "title",
+    fields: [
+      ["title", "Description"],
+      ["prefix", "Prefix (e.g. <)"],
+      ["value", "Number Value"],
+      ["suffix", "Suffix (e.g. wk, pillars)"],
+    ],
+  },
+  {
+    id: "faqs",
+    key: "faqs",
+    title: "FAQs",
+    icon: HelpCircle,
+    destination: { label: "FAQ", href: "/#faq" },
+    summary: ["Answer", "answer"],
+    item: "FAQ",
+    name: "question",
+    fields: [
+      ["question", "Question"],
+      ["answer", "Answer"],
     ],
   },
 ];
+
+const starterTemplates = {
+  plans: DEFAULT_PLANS,
+  challenges: DEFAULT_CHALLENGES,
+  services: DEFAULT_SERVICES,
+  metrics: DEFAULT_METRICS,
+  faqs: DEFAULT_FAQS,
+};
 const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 const roundControl = `inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-surface text-ink transition-colors hover:bg-subtle ${focus}`;
@@ -129,6 +217,29 @@ function EntryCard({ section, entry, index, onEdit, disabled }) {
           <ArrowUpRight size={19} aria-hidden="true" />
         </button>
       </span>
+      {section.key === "plans" && entry.description?.trim() && (
+        <p
+          className={`mt-4 line-clamp-2 text-sm leading-relaxed ${highlighted ? "text-(--kitchen-lime-ink)/85" : "text-muted"}`}
+        >
+          {entry.description.trim()}
+        </p>
+      )}
+      {section.key === "plans" && (entry.timeline?.trim() || entry.deliverables?.trim()) && (
+        <div
+          className={`mt-3 flex flex-wrap gap-1.5 text-xs ${highlighted ? "text-(--kitchen-lime-ink)" : "text-muted"}`}
+        >
+          {entry.timeline?.trim() && (
+            <span className={`rounded-full px-2.5 py-0.5 font-medium ${highlighted ? "bg-white/70" : "bg-subtle"}`}>
+              {entry.timeline.trim()}
+            </span>
+          )}
+          {entry.deliverables?.trim() && (
+            <span className={`rounded-full px-2.5 py-0.5 font-medium ${highlighted ? "bg-white/70" : "bg-subtle"}`}>
+              {entry.deliverables.trim()}
+            </span>
+          )}
+        </div>
+      )}
       <dl className="mt-6 flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <dt
@@ -278,7 +389,7 @@ function ItemEditor({ section, initial, index, onApply, onRemove, onClose }) {
         <fieldset className="grid min-w-0 gap-3" disabled={Boolean(pending)}>
           <legend className="sr-only">{section.item} fields</legend>
           {section.fields.map(([key, label]) =>
-            key === "detail" || key === "description" ? (
+            key === "detail" || key === "description" || key === "answer" || key === "bio" ? (
               <label key={key} className="grid gap-1.5 text-sm font-medium">
                 {label}
                 <textarea
@@ -552,7 +663,7 @@ export default function ContentEditor({ sectionId }) {
   }
 
   return (
-    <div className="kitchen-theme min-h-dvh bg-canvas text-ink">
+    <>
       <a
         href="#kitchen-main"
         className={`sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-20 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2 ${focus}`}
@@ -645,9 +756,24 @@ export default function ContentEditor({ sectionId }) {
               Loading content…
             </p>
           ) : entries.length === 0 ? (
-            <p className="rounded-[28px] border border-dashed border-line p-6 text-muted">
-              No entries yet.
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-[28px] border border-dashed border-line p-6 text-muted">
+              <p>No entries yet.</p>
+              {starterTemplates[section.key] && (
+                <Button
+                  variant="secondary"
+                  className="rounded-full!"
+                  onClick={() =>
+                    saveEntries(
+                      starterTemplates[section.key],
+                      `Default ${section.title.toLowerCase()} loaded`,
+                    ).catch((error) => notice("Could Not Load Defaults", error.message, "danger"))
+                  }
+                  disabled={signingOut}
+                >
+                  Load Default {section.title}
+                </Button>
+              )}
+            </div>
           ) : (
             <ul
               aria-label={section.title}
@@ -683,6 +809,6 @@ export default function ContentEditor({ sectionId }) {
         />
       )}
       <Toaster />
-    </div>
+    </>
   );
 }
